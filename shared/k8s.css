@@ -5,22 +5,22 @@
    ========================================================================== */
 
 :root {
-  --bg: var(--ka-bg);
+  --bg: var(--ka-canvas);
   --surface: var(--ka-surface);
-  --inset: var(--ka-inset);
+  --inset: var(--ka-recessed);
   --border: var(--ka-border);
   --text: var(--ka-ink);
   --muted: var(--ka-ink-2);
   --code-text: var(--ka-ink);
   --primary: var(--ka-accent);
   --primary-fg: var(--ka-accent-fg);
-  --secondary: var(--ka-surface-2);
+  --secondary: var(--ka-recessed);
   --secondary-fg: var(--ka-ink);
   --v1: var(--ka-accent);
-  --v2: var(--ka-good);
-  --success: var(--ka-good);
+  --v2: var(--ka-ok);
+  --success: var(--ka-ok);
   --warning: var(--ka-warn);
-  --error: var(--ka-bad);
+  --error: var(--ka-danger);
   --shadow: var(--ka-shadow-sm);
 }
 
@@ -58,16 +58,20 @@
   margin: 0;
 }
 
-.k8s-main a {
+.k8s-main a:not(.btn):not(.ka-btn):not(.lesson-card) {
   color: var(--primary);
   text-decoration: none;
 }
 
-.k8s-main a:hover {
+.k8s-main a:not(.btn):not(.ka-btn):not(.lesson-card):hover {
   text-decoration: underline;
 }
 
+.k8s-main a.btn,
 .k8s-main a.btn:hover,
+.k8s-main a.ka-btn,
+.k8s-main a.ka-btn:hover,
+.k8s-main a.lesson-card,
 .k8s-main a.lesson-card:hover {
   text-decoration: none;
 }
@@ -166,6 +170,10 @@
   background-color: var(--primary);
   color: var(--primary-fg);
   border-color: transparent;
+}
+
+.btn-primary:hover:not(:disabled) {
+  color: var(--primary-fg);
 }
 
 .btn-danger {
