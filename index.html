@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-ka-accent="blue">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kubernetes 從無到有佈署互動圖解：全景學習地圖</title>
+  <meta name="description" content="從零開始學習 Kubernetes 佈署流程的多頁互動視覺化指南，涵蓋叢集架構、ConfigMap/Secret、三大 Probe、Deployment 雙視角、Service、Gateway API、HPA 自動擴縮與故障自癒。" />
+  <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="https://beexify.github.io/framework/v1/framework.css" />
+  <link rel="stylesheet" href="./shared/k8s.css" />
+  <style>
+    .arch-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .arch-layout {
+        grid-template-columns: 220px 1fr 220px;
+        align-items: start;
+      }
+    }
+
+    .arch-side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .arch-main-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .arch-node {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease, opacity 200ms ease;
+    }
+
+    .arch-node:hover {
+      transform: translateY(-1px);
+    }
+
+    .arch-node.active {
+      border-color: var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 10%, var(--surface));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+
+    .arch-node.dimmed {
+      opacity: 0.62;
+    }
+
+    .arch-row-pair {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .arch-row-pair {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .curriculum-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .curriculum-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .curriculum-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .lesson-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body data-ka-base="." data-ka-page="home">
+  <div id="ka-header-mount"></div>
+
+  <main>
+    <section class="ka-hero ka-hero--center">
+      <div class="ka-container">
+        <span class="ka-eyebrow">Kubernetes Interactive Guide · 7 堂視覺化互動課程</span>
+        <h1>Kubernetes 從無到有佈署互動圖解</h1>
+        <p class="ka-lead">
+          先用下方<strong>全景互動架構圖</strong>理解外部流量與控制平面如何貫穿整個叢集，再依序進入 7 堂實作動畫課程（含 <code class="inline-code">Gateway API</code>、<code class="inline-code">HPA 自動擴縮</code> 與 <code class="inline-code">故障自動重啟</code>）。
+        </p>
+        <div class="ka-hero__actions">
+          <a class="ka-btn ka-btn--primary" href="./01-cluster-and-pod/index.html">從第 1 課開始 →</a>
+          <a class="ka-btn" href="./07-end-to-end-deploy/index.html">跳至完整佈署沙盒</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="ka-container k8s-main">
+
+      <!-- Interactive End-to-End Architecture Map -->
+      <section id="panorama-section" class="surface-card" style="padding: 18px; display: flex; flex-direction: column; gap: 16px;">
+        <div class="controls-row">
+          <div>
+            <h2>端到端全景互動架構圖</h2>
+            <p class="muted-xs" style="margin-top: 2px;">點擊步驟按鈕或架構圖中的任一元件，觀察不同佈署階段如何串聯流量。</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+            <button id="btn-tour-toggle" type="button" class="btn btn-primary">▶ 自動導覽</button>
+            <button id="btn-tour-prev" type="button" class="btn">上一步</button>
+            <button id="btn-tour-next" type="button" class="btn">下一步</button>
+          </div>
+        </div>
+
+        <!-- Stage Stepper -->
+        <div id="stage-buttons-row" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+
+        <!-- Diagram Canvas -->
+        <div id="panorama-canvas" class="surface-inset stage-canvas" style="padding: 18px;">
+          <svg id="panorama-svg" class="traffic-overlay" aria-hidden="true"></svg>
+
+          <div class="stage-layer arch-layout">
+            <!-- Left Side: Control Plane & Config -->
+            <div class="arch-side-col">
+              <div id="node-controlplane" data-stage="1" class="arch-node">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                  <strong style="font-size: 13px;">Control Plane</strong>
+                  <span class="badge tint-primary">第 1 課</span>
+                </div>
+                <div class="muted-xs" style="margin-top: 4px;"><code>kube-apiserver</code> • <code>etcd</code> • <code>scheduler</code></div>
+                <div class="muted-xs" style="margin-top: 2px;">接收 YAML 宣告並調度 Pod</div>
+              </div>
+
+              <div id="node-config" data-stage="2" class="arch-node">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                  <strong style="font-size: 13px;">ConfigMap &amp; Secret</strong>
+                  <span class="badge tint-primary">第 2 課</span>
+                </div>
+                <div class="muted-xs" style="margin-top: 4px;">環境變數 / 設定檔掛載</div>
+                <div class="muted-xs" style="margin-top: 2px;">搭配 Startup / Readiness / Liveness Probe</div>
+              </div>
+            </div>
+
+            <!-- Center: Traffic Path -->
+            <div class="arch-main-flow">
+              <div id="node-user" data-stage="7" class="arch-node" style="max-width: 300px; text-align: center;">
+                <strong style="font-size: 13px;">外部使用者 (Client / Browser)</strong>
+                <div class="muted-xs" style="margin-top: 2px;"><code>https://shop.example.com/api</code></div>
+              </div>
+
+              <div id="node-gateway" data-stage="5" class="arch-node" style="max-width: 360px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                  <strong style="font-size: 13px;">Gateway API（Gateway + HTTPRoute）</strong>
+                  <span class="badge tint-primary">第 5 課</span>
+                </div>
+                <div class="muted-xs" style="margin-top: 4px;">TLS 終止 • Path / Header L7 路由 • Canary 權重分流</div>
+              </div>
+
+              <div id="node-service" data-stage="4" class="arch-node" style="max-width: 360px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                  <strong style="font-size: 13px;">Service &amp; EndpointSlice</strong>
+                  <span class="badge tint-primary">第 4 課</span>
+                </div>
+                <div class="muted-xs" style="margin-top: 4px;">穩定虛擬 IP / DNS • 自動追蹤就緒 Pod IP</div>
+              </div>
+
+              <div class="arch-row-pair">
+                <div id="node-deployment" data-stage="3" class="arch-node">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                    <strong style="font-size: 13px;">Deployment / ReplicaSet</strong>
+                    <span class="badge tint-success">第 3 課</span>
+                  </div>
+                  <div class="muted-xs" style="margin-top: 4px;">RollingUpdate / Recreate 版本平滑切換</div>
+                </div>
+
+                <div id="node-pods" data-stage="1" class="arch-node">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                    <strong style="font-size: 13px;">Worker Nodes &amp; Pods</strong>
+                    <span class="badge tint-success">第 1 / 6 課</span>
+                  </div>
+                  <div class="muted-xs" style="margin-top: 4px;"><code>kubelet</code> 守護容器 • 故障自動重啟與跨節點補建</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side: Observability & Autoscaling -->
+            <div class="arch-side-col">
+              <div id="node-hpa" data-stage="6" class="arch-node">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                  <strong style="font-size: 13px;">Metrics Server + HPA</strong>
+                  <span class="badge tint-warning">第 6 課</span>
+                </div>
+                <div class="muted-xs" style="margin-top: 4px;">監控 CPU/Mem • 達門檻自動擴展與冷卻縮小</div>
+              </div>
+
+              <div id="node-selfheal" data-stage="6" class="arch-node">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                  <strong style="font-size: 13px;">故障自癒迴圈</strong>
+                  <span class="badge tint-error">第 6 課</span>
+                </div>
+                <div class="muted-xs" style="margin-top: 4px;">OOM / Deadlock 原地重啟 • Node 離線重建</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage Details Banner -->
+        <div id="stage-detail-card" class="surface-inset" style="padding: 14px; border-left: 4px solid var(--primary); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <div style="display: flex; flex-direction: column; gap: 4px; max-width: 780px;">
+            <strong id="stage-detail-title" style="font-size: 14px;"></strong>
+            <p id="stage-detail-desc" class="muted-xs" style="font-size: 13px;"></p>
+          </div>
+          <a id="stage-detail-link" class="btn btn-primary" href="./01-cluster-and-pod/index.html">進入本課動畫 →</a>
+        </div>
+      </section>
+
+      <!-- 7 Lessons Curriculum Grid -->
+      <section id="curriculum-section" style="display: flex; flex-direction: column; gap: 12px;">
+        <h2>完整 7 堂漸進式視覺化課程</h2>
+        <p class="muted-xs" style="font-size: 13px;">每一課皆包含獨立互動模擬器、即時動畫圖解與可複製套用的 Kubernetes YAML 範例。</p>
+        <div id="curriculum-grid" class="curriculum-grid"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <div id="ka-footer-mount"></div>
+
+  <script src="./site.config.js"></script>
+  <script src="https://beexify.github.io/framework/v1/registry.js"></script>
+  <script src="https://beexify.github.io/framework/v1/ka.js"></script>
+  <script src="./shared/k8s.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var STAGES = [
+        {
+          id: 1,
+          title: '步驟 1：建立叢集認知與第一個 Pod（第 1 課）',
+          desc: '透過 kubectl apply 將宣告送到 kube-apiserver 存入 etcd，kube-scheduler 挑選 Worker Node 後由 kubelet 啟動容器。同時對比裸 Pod 與 Deployment 的自癒差異。',
+          href: './01-cluster-and-pod/index.html',
+          manifest: 'manifests/01-namespace-and-pod.yaml',
+          activeIds: ['node-controlplane', 'node-pods'],
+          flows: [['node-controlplane', 'node-pods', 'var(--primary)']]
+        },
+        {
+          id: 2,
+          title: '步驟 2：注入設定檔與三大健康檢查 Probe（第 2 課）',
+          desc: '用 ConfigMap 與 Secret 將組態及密鑰注入容器，並配置 startupProbe、readinessProbe 與 livenessProbe 區分「摘除流量」與「重啟容器」。',
+          href: './02-config-and-probes/index.html',
+          manifest: 'manifests/02-configmap-secret.yaml',
+          activeIds: ['node-config', 'node-pods'],
+          flows: [['node-config', 'node-pods', 'var(--primary)']]
+        },
+        {
+          id: 3,
+          title: '步驟 3：Deployment 管理副本與版本更新策略（第 3 課）',
+          desc: '使用 Deployment 控制 ReplicaSet，支援 RollingUpdate 零中斷更新與 Recreate 清場重建，並可切換 ReplicaSet 與 Worker Node 雙視角。',
+          href: './03-deployment/index.html',
+          manifest: 'manifests/03-deployment-rolling-update.yaml',
+          activeIds: ['node-controlplane', 'node-deployment', 'node-pods'],
+          flows: [['node-deployment', 'node-pods', 'var(--v2)']]
+        },
+        {
+          id: 4,
+          title: '步驟 4：Service 提供穩定虛擬 IP 與內部負載平衡（第 4 課）',
+          desc: 'Pod IP 會因重啟而改變；Service 透過 Label Selector 與 EndpointSlice 自動維護就緒清單，提供 ClusterIP / NodePort / LoadBalancer 導流。',
+          href: './04-service-networking/index.html',
+          manifest: 'manifests/04-services.yaml',
+          activeIds: ['node-service', 'node-pods'],
+          flows: [['node-service', 'node-pods', 'var(--v1)']]
+        },
+        {
+          id: 5,
+          title: '步驟 5：Gateway API 打造 L7 外部入口與金絲雀分流（第 5 課）',
+          desc: '新一代官方標準將 GatewayClass、Gateway 與 HTTPRoute 依角色解耦，實現 TLS 終止、Host/Path/Header 精準路由與權重比例灰度切換。',
+          href: './05-gateway-api/index.html',
+          manifest: 'manifests/05-gateway-api.yaml',
+          activeIds: ['node-user', 'node-gateway', 'node-service', 'node-pods'],
+          flows: [
+            ['node-user', 'node-gateway', 'var(--primary)'],
+            ['node-gateway', 'node-service', 'var(--v2)'],
+            ['node-service', 'node-pods', 'var(--v2)']
+          ]
+        },
+        {
+          id: 6,
+          title: '步驟 6：HPA 自動擴縮容與故障自動重啟（第 6 課）',
+          desc: 'Metrics Server 回報負載給 HPA，CPU 超標時立即擴展 (Scale Out)、低於目標等待冷卻視窗後縮小 (Scale In)；故障時 kubelet 與 Controller 自動重啟或跨節點補建。',
+          href: './06-hpa-and-self-healing/index.html',
+          manifest: 'manifests/06-hpa.yaml',
+          activeIds: ['node-hpa', 'node-selfheal', 'node-deployment', 'node-pods'],
+          flows: [
+            ['node-pods', 'node-hpa', 'var(--warning)'],
+            ['node-hpa', 'node-deployment', 'var(--warning)'],
+            ['node-selfheal', 'node-pods', 'var(--error)']
+          ]
+        },
+        {
+          id: 7,
+          title: '步驟 7：從 0 到上線端到端完整實戰沙盒（第 7 課）',
+          desc: '依序執行 Namespace → ConfigMap/Secret → Deployment → Service → Gateway + HTTPRoute → HPA，見證空白叢集長出完整線上服務。',
+          href: './07-end-to-end-deploy/index.html',
+          manifest: 'manifests/01..06 全部串聯',
+          activeIds: ['node-controlplane', 'node-config', 'node-user', 'node-gateway', 'node-service', 'node-deployment', 'node-pods', 'node-hpa', 'node-selfheal'],
+          flows: [
+            ['node-user', 'node-gateway', 'var(--primary)'],
+            ['node-gateway', 'node-service', 'var(--v2)'],
+            ['node-service', 'node-pods', 'var(--v2)'],
+            ['node-pods', 'node-hpa', 'var(--warning)']
+          ]
+        }
+      ];
+
+      var CURRICULUM = [
+        {
+          num: '01',
+          badge: '基礎起點',
+          title: '叢集架構與第一個 Pod',
+          desc: '圖解 kubectl apply 如何經由 API Server、etcd 與 Scheduler 將 Pod 排程到 Node，並實驗裸 Pod 與 Deployment 自癒差別。',
+          href: './01-cluster-and-pod/index.html',
+          yaml: '01-namespace-and-pod.yaml'
+        },
+        {
+          num: '02',
+          badge: '組態與體檢',
+          title: 'ConfigMap、Secret 與三大 Probe',
+          desc: '比較環境變數與磁碟熱掛載差異，並實測 startupProbe、readinessProbe（摘除流量）與 livenessProbe（重啟容器）行為。',
+          href: './02-config-and-probes/index.html',
+          yaml: '02-configmap-secret.yaml'
+        },
+        {
+          num: '03',
+          badge: '雙視角動畫',
+          title: 'Deployment 更新策略',
+          desc: '完整模擬 RollingUpdate 與 Recreate 更新機制、maxSurge/maxUnavailable 參數控制，並切換 ReplicaSet 與 Worker Node 雙視角。',
+          href: './03-deployment/index.html',
+          yaml: '03-deployment-*.yaml'
+        },
+        {
+          num: '04',
+          badge: '內部網路',
+          title: 'Service 導流與 EndpointSlice',
+          desc: '動畫比較 ClusterIP、NodePort 與 LoadBalancer 封包路徑，並演示 Pod 崩潰換 IP 時 EndpointSlice 如何無感更新。',
+          href: './04-service-networking/index.html',
+          yaml: '04-services.yaml'
+        },
+        {
+          num: '05',
+          badge: '重點章節',
+          title: 'Gateway API 路由與金絲雀分流',
+          desc: '掌握 GatewayClass / Gateway / HTTPRoute 分層設計，使用 L7 請求發包器與 Canary 權重滑桿即時觀察流量切分。',
+          href: './05-gateway-api/index.html',
+          yaml: '05-gateway-api.yaml'
+        },
+        {
+          num: '06',
+          badge: '彈性與高可用',
+          title: 'HPA 自動擴縮與故障自癒',
+          desc: '演示 CPU 達標自動擴展、冷卻視窗縮小，以及 OOM 崩潰原地重啟、CrashLoopBackOff、liveness 強制重啟與 Node 當機重建。',
+          href: './06-hpa-and-self-healing/index.html',
+          yaml: '06-hpa.yaml'
+        },
+        {
+          num: '07',
+          badge: '端到端實戰',
+          title: '從 0 到上線完整佈署沙盒',
+          desc: '從零建立全部 6 層資源並接通外部 Gateway 流量，再現場演練版本升級、流量擴容與故障修復。',
+          href: './07-end-to-end-deploy/index.html',
+          yaml: '全部 manifests 串聯'
+        }
+      ];
+
+      var activeStageIdx = 4; // Highlight Gateway / end-to-end link or step 5 by default, wait let's start at Step 7 (Full Panorama)
+      activeStageIdx = 6;
+      var tourTimer = null;
+      var rafId = null;
+      var activeFlows = [];
+
+      var elStageButtons = document.getElementById('stage-buttons-row');
+      var elCanvas = document.getElementById('panorama-canvas');
+      var elSvg = document.getElementById('panorama-svg');
+      var elDetailTitle = document.getElementById('stage-detail-title');
+      var elDetailDesc = document.getElementById('stage-detail-desc');
+      var elDetailLink = document.getElementById('stage-detail-link');
+      var elBtnToggle = document.getElementById('btn-tour-toggle');
+      var elBtnPrev = document.getElementById('btn-tour-prev');
+      var elBtnNext = document.getElementById('btn-tour-next');
+      var elCurrGrid = document.getElementById('curriculum-grid');
+
+      function renderCurriculum() {
+        elCurrGrid.innerHTML = CURRICULUM.map(function (c) {
+          return (
+            '<article class="surface-card lesson-card">' +
+              '<div style="display: flex; flex-direction: column; gap: 8px;">' +
+                '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">' +
+                  '<code class="badge tint-primary">第 ' + c.num + ' 課</code>' +
+                  '<span class="muted-xs" style="font-weight: 600;">' + c.badge + '</span>' +
+                '</div>' +
+                '<h3 style="font-size: 16px;">' + c.title + '</h3>' +
+                '<p class="muted-xs" style="font-size: 13px;">' + c.desc + '</p>' +
+              '</div>' +
+              '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border);">' +
+                '<code class="muted-xs">' + c.yaml + '</code>' +
+                '<a class="btn btn-primary" href="' + c.href + '">進入課程 →</a>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function stopFlows() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        activeFlows = [];
+      }
+
+      function drawStageFlows(stage) {
+        stopFlows();
+        elSvg.innerHTML = '';
+        var cRect = elCanvas.getBoundingClientRect();
+        var ns = 'http://www.w3.org/2000/svg';
+
+        stage.flows.forEach(function (f, idx) {
+          var fromEl = document.getElementById(f[0]);
+          var toEl = document.getElementById(f[1]);
+          if (!fromEl || !toEl) return;
+          var r1 = fromEl.getBoundingClientRect();
+          var r2 = toEl.getBoundingClientRect();
+
+          var x1 = r1.left - cRect.left + r1.width / 2;
+          var y1 = r1.top - cRect.top + r1.height / 2;
+          var x2 = r2.left - cRect.left + r2.width / 2;
+          var y2 = r2.top - cRect.top + r2.height / 2;
+
+          var mx = (x1 + x2) / 2;
+          var my = (y1 + y2) / 2 - 18;
+          var d = 'M ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Q ' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
+
+          var pathEl = document.createElementNS(ns, 'path');
+          pathEl.setAttribute('d', d);
+          pathEl.setAttribute('fill', 'none');
+          pathEl.setAttribute('stroke', f[2]);
+          pathEl.setAttribute('stroke-width', '2.2');
+          pathEl.setAttribute('stroke-opacity', '0.55');
+          elSvg.appendChild(pathEl);
+
+          for (var k = 0; k < 2; k++) {
+            var dot = document.createElementNS(ns, 'circle');
+            dot.setAttribute('r', '4.5');
+            dot.setAttribute('fill', f[2]);
+            elSvg.appendChild(dot);
+            activeFlows.push({
+              pathEl: pathEl,
+              dotEl: dot,
+              speed: 0.00068,
+              offset: k * 0.5 + idx * 0.19
+            });
+          }
+        });
+
+        if (activeFlows.length === 0) return;
+        function tick(ts) {
+          for (var i = 0; i < activeFlows.length; i++) {
+            var fl = activeFlows[i];
+            var len = fl.pathEl.getTotalLength();
+            if (len <= 0) continue;
+            var p = ((ts * fl.speed) + fl.offset) % 1;
+            var pt = fl.pathEl.getPointAtLength(p * len);
+            fl.dotEl.setAttribute('cx', pt.x.toFixed(1));
+            fl.dotEl.setAttribute('cy', pt.y.toFixed(1));
+          }
+          rafId = requestAnimationFrame(tick);
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function renderStage() {
+        var stage = STAGES[activeStageIdx];
+        elStageButtons.innerHTML = STAGES.map(function (st, idx) {
+          var cls = idx === activeStageIdx ? 'btn btn-primary' : 'btn';
+          return '<button type="button" data-idx="' + idx + '" class="' + cls + '">階段 ' + st.id + '</button>';
+        }).join('');
+
+        elStageButtons.querySelectorAll('button').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            stopTour();
+            activeStageIdx = parseInt(btn.getAttribute('data-idx'), 10);
+            renderStage();
+          });
+        });
+
+        document.querySelectorAll('.arch-node').forEach(function (el) {
+          var isAct = stage.activeIds.indexOf(el.id) !== -1;
+          el.classList.toggle('active', isAct);
+          el.classList.toggle('dimmed', !isAct);
+        });
+
+        elDetailTitle.textContent = stage.title + '（範例：' + stage.manifest + '）';
+        elDetailDesc.textContent = stage.desc;
+        elDetailLink.setAttribute('href', stage.href);
+
+        elBtnPrev.disabled = activeStageIdx <= 0;
+        elBtnNext.disabled = activeStageIdx >= STAGES.length - 1;
+        requestAnimationFrame(function () { drawStageFlows(stage); });
+      }
+
+      function stopTour() {
+        if (tourTimer !== null) {
+          clearInterval(tourTimer);
+          tourTimer = null;
+        }
+        elBtnToggle.textContent = '▶ 自動導覽';
+      }
+
+      function startTour() {
+        if (activeStageIdx >= STAGES.length - 1) activeStageIdx = 0;
+        renderStage();
+        elBtnToggle.textContent = '⏸ 暫停導覽';
+        tourTimer = setInterval(function () {
+          if (activeStageIdx < STAGES.length - 1) {
+            activeStageIdx++;
+            renderStage();
+          } else {
+            stopTour();
+          }
+        }, 2200);
+      }
+
+      elBtnToggle.addEventListener('click', function () {
+        if (tourTimer !== null) stopTour();
+        else startTour();
+      });
+
+      elBtnPrev.addEventListener('click', function () {
+        stopTour();
+        if (activeStageIdx > 0) {
+          activeStageIdx--;
+          renderStage();
+        }
+      });
+
+      elBtnNext.addEventListener('click', function () {
+        stopTour();
+        if (activeStageIdx < STAGES.length - 1) {
+          activeStageIdx++;
+          renderStage();
+        }
+      });
+
+      document.querySelectorAll('.arch-node').forEach(function (nodeEl) {
+        nodeEl.addEventListener('click', function () {
+          stopTour();
+          var stNum = parseInt(nodeEl.getAttribute('data-stage'), 10);
+          if (!isNaN(stNum) && stNum >= 1 && stNum <= STAGES.length) {
+            activeStageIdx = stNum - 1;
+            renderStage();
+          }
+        });
+      });
+
+      window.addEventListener('resize', function () {
+        requestAnimationFrame(function () { drawStageFlows(STAGES[activeStageIdx]); });
+      });
+
+      window.addEventListener('k8s-themechange', function () {
+        requestAnimationFrame(function () { drawStageFlows(STAGES[activeStageIdx]); });
+      });
+
+      renderCurriculum();
+      renderStage();
+    })();
+  </script>
+</body>
+</html>
