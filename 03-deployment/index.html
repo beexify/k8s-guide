@@ -876,10 +876,10 @@
             if (recM.isDowntime) hadDowntime = true;
             var descParts = [];
             if (canCreate > 0) {
-              descParts.push('建立 ' + canCreate + ' 個新版 v2 Pod（目前總數 ' + recM.totalPods + ' <= 上限 ' + maxPods + '），等待 readinessProbe 檢查');
+              descParts.push('建立 ' + canCreate + ' 個新版 v2 Pod（目前總數 ' + recM.totalPods + ' ≤ 上限 ' + maxPods + '），等待 readinessProbe 檢查');
             }
             if (markedDown > 0) {
-              descParts.push('同時將 ' + markedDown + ' 個舊版 v1 Pod 標記為 Terminating（從 Service Endpoints 移除，維持至少 ' + recM.totalReady + ' >= ' + minAvailable + ' 個可用 Pod）');
+              descParts.push('同時將 ' + markedDown + ' 個舊版 v1 Pod 標記為 Terminating（從 Service Endpoints 移除，維持至少 ' + recM.totalReady + ' ≥ ' + minAvailable + ' 個可用 Pod）');
             }
             if (descParts.length === 0) {
               break;

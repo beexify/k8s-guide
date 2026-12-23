@@ -422,7 +422,7 @@
           elBarePill.className = 'badge tint-error';
           elBarePill.textContent = '永久消失（0/1）';
           elBareBox.innerHTML = '<div class="pod-card tint-error" style="text-align:center;">✕ Pod 已被刪除，叢集中不再存在！</div>';
-          elBareNote.textContent = '裸 Pod 沒有 ReplicaSet 監看，刪除或節點故障後不會自動補建，服務直接中斷。';
+          elBareNote.textContent = '裸 Pod 沒有 ReplicaSet 監控，刪除或節點故障後不會自動補建，服務直接中斷。';
         }
 
         if (managedState === 'running' || managedState === 'recreated') {

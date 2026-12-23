@@ -344,6 +344,13 @@
           }
         } else {
           hpa.cooldownTicks = 0;
+          if (avg > hpa.targetCpuPct && current >= hpa.maxReplicas) {
+            statusText = '已達 maxReplicas 上限（' + current + ' 副本），CPU 仍高於目標（' + avg + '% > ' + hpa.targetCpuPct + '%）';
+            statusClass = 'tint-warning';
+          } else if (avg < hpa.targetCpuPct && current <= hpa.minReplicas) {
+            statusText = '已達 minReplicas 下限，維持 ' + current + ' 副本';
+            statusClass = 'tint-success';
+          }
         }
 
         recordHpaSnapshot(statusText, statusClass);
@@ -735,7 +742,8 @@
         var oldNode = old.node;
         old.status = 'Terminating';
         old.note = '收到刪除指令，移出 Service Endpoints';
-        logHeal('執行 kubectl delete pod ' + oldId + '：ReplicaSet Controller 偵測副本 2 < 3！', 'warn');
+        var readyNow = healPods.filter(function (p) { return p.status === 'Ready'; }).length;
+        logHeal('執行 kubectl delete pod ' + oldId + '：ReplicaSet Controller 偵測副本 ' + readyNow + ' < ' + healPods.length + '！', 'warn');
         renderHealCluster();
 
         healTimers.push(setTimeout(function () {
