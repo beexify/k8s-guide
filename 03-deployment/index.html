@@ -558,11 +558,11 @@
           <article class="surface-card mech-card">
             <div class="mech-head">
               <h3>RollingUpdate（滾動更新）</h3>
-              <span class="badge tint-success">K8s 預設策略 • 零中斷</span>
+              <span class="badge tint-success">Kubernetes 預設策略 • 零中斷</span>
             </div>
             <p class="muted-xs" style="font-size: 14px;">
               <strong style="color: var(--text);">核心原理：</strong>
-              當修改 Deployment 的 <code class="inline-code">spec.template</code>（例如更新映像檔版本）時，Deployment Controller 會建立一個全新的 ReplicaSet（v2），並依照 <code class="inline-code">maxSurge</code> 與 <code class="inline-code">maxUnavailable</code> 的限制，交錯進行「擴容新版」與「縮容舊版」，直到所有副本都完成替換。
+              當修改 Deployment 的 <code class="inline-code">spec.template</code>（例如更新映像檔版本）時，Deployment Controller 會建立一個全新的 ReplicaSet（v2），並依照 <code class="inline-code">maxSurge</code> 與 <code class="inline-code">maxUnavailable</code> 的限制，交錯進行「擴展新版」與「縮小舊版」，直到所有副本都完成替換。
             </p>
             <div class="surface-inset" style="padding: 12px; font-size: 12px;">
               <div style="font-weight: 600; margin-bottom: 6px;">數量控制公式（設期望副本為 R）：</div>
@@ -577,7 +577,7 @@
               <p>Controller 必須等待新版 Pod 通過 <code>readinessProbe</code> 後，才會認定該 Pod「可用」並繼續刪除舊 Pod。搭配 <code>lifecycle.preStop</code> 延遲關閉連線，可避免舊 Pod 在 Endpoints 尚未同步移除前收到新請求。</p>
             </div>
             <div style="padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);">
-              <strong style="color: var(--text);">適用場景：</strong>無狀態 Web 服務、REST / gRPC API、需高可用性 (SLA) 與支援新舊版短暫共存的微服務。
+              <strong style="color: var(--text);">適用情境：</strong>無狀態 Web 服務、REST / gRPC API、需高可用性 (SLA) 與支援新舊版短暫共存的微服務。
             </div>
           </article>
 
@@ -588,7 +588,7 @@
             </div>
             <p class="muted-xs" style="font-size: 14px;">
               <strong style="color: var(--text);">核心原理：</strong>
-              Deployment Controller 會先將舊版 ReplicaSet（v1）的副本數直接縮減至 <code class="inline-code">0</code>，並等待所有舊版 Pod 完全終止（Terminated）且釋放資源後，才將新版 ReplicaSet（v2）擴容至目標 <code class="inline-code">replicas</code> 數量。
+              Deployment Controller 會先將舊版 ReplicaSet（v1）的副本數直接縮減至 <code class="inline-code">0</code>，並等待所有舊版 Pod 完全終止（Terminated）且釋放資源後，才將新版 ReplicaSet（v2）擴展至目標 <code class="inline-code">replicas</code> 數量。
             </p>
             <div class="surface-inset" style="padding: 12px; font-size: 12px;">
               <div style="font-weight: 600; margin-bottom: 6px;">為什麼必定發生服務中斷 (Downtime)？</div>
@@ -601,7 +601,7 @@
               <p>新舊版本「絕對不會同時運行」，因此不需要擔心版本不相容或額外運算資源（尖峰 Pod 數不超過 <code>replicas</code>）。設定時不可填寫 <code>rollingUpdate</code> 區塊。</p>
             </div>
             <div style="padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);">
-              <strong style="color: var(--text);">適用場景：</strong>掛載 <code>ReadWriteOnce</code> (RWO) 磁碟鎖定的服務、破壞性資料庫 Schema 升級、單例背景排程器或開發測試環境。
+              <strong style="color: var(--text);">適用情境：</strong>掛載 <code>ReadWriteOnce</code> (RWO) 磁碟鎖定的服務、破壞性資料庫 Schema 升級、單例背景排程器或開發測試環境。
             </div>
           </article>
         </div>
@@ -646,14 +646,14 @@
                 <td>僅需 <code>strategy.type: Recreate</code></td>
               </tr>
               <tr>
-                <td>回滾方式</td>
-                <td><code>kubectl rollout undo</code>（同樣以滾動方式回退）</td>
+                <td>退版方式</td>
+                <td><code>kubectl rollout undo</code>（同樣以滾動方式退版）</td>
                 <td><code>kubectl rollout undo</code>（同樣先全刪再重建舊版）</td>
               </tr>
               <tr>
-                <td>典型適用場景</td>
+                <td>典型適用情境</td>
                 <td>正式環境線上服務、無狀態 Web/API、微服務</td>
-                <td>RWO 獨占儲存卷、不相容資料格式遷移、單例作業</td>
+                <td>RWO 獨占儲存磁碟區、不相容資料格式遷移、單例作業</td>
               </tr>
             </tbody>
           </table>
@@ -665,7 +665,7 @@
         <div class="yaml-header">
           <div>
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-              <h2>K8s Deployment YAML 範例</h2>
+              <h2>Kubernetes Deployment YAML 範例</h2>
               <span class="badge tint-primary">已與上方模擬參數同步</span>
             </div>
             <p class="muted-xs" style="margin-top: 4px;">調整上方的 replicas、maxSurge 與 maxUnavailable 滑桿，下方標記的 YAML 設定行會即時更新。</p>
@@ -960,7 +960,7 @@
         steps.push({
           stepIndex: 3,
           title: '同步建立所有新版 Pod（持續中斷）',
-          description: '確認舊版歸零後，一次建立 ' + replicas + ' 個新版 v2 Pod 並執行 Container 啟動與 readinessProbe 檢查，尚未就緒前 Service 仍無可用端點。',
+          description: '確認舊版歸零後，一次建立 ' + replicas + ' 個新版 v2 Pod 並執行容器啟動與 readinessProbe 檢查，尚未就緒前 Service 仍無可用端點。',
           oldPods: [],
           newPods: clonePods(v2Creating),
           metrics: computeMetrics([], v2Creating, replicas),
@@ -1117,7 +1117,7 @@
           tintClass = 'tint-creating';
           statusClass = 'pod-creating';
           dotColor = 'var(--warning)';
-          statusBadge = '<span style="font-size: 12px; font-weight: 500; color: var(--warning);">ReadinessProbe...</span>';
+          statusBadge = '<span style="font-size: 12px; font-weight: 500; color: var(--warning);">readinessProbe...</span>';
           probeBar = '<div class="probe-bar-track"><div class="probe-bar-fill"></div></div>';
         } else {
           tintClass = 'tint-terminating';
@@ -1367,7 +1367,7 @@
                 '<code><strong>' + m.totalPods + '</strong>' + (strategyType === 'rolling' ? ' <span class="muted-xs">(上限 ' + step.maxPods + ')</span>' : ' <span class="muted-xs">(上限 ' + state.replicas + ')</span>') + '</code>' +
               '</div>' +
               '<div class="surface-card metric-pill">' +
-                '<span class="muted-xs">Ready 版本分佈</span>' +
+                '<span class="muted-xs">Ready 版本分布</span>' +
                 '<code><strong>v1: ' + m.oldReady + ' | v2: ' + m.newReady + '</strong></code>' +
               '</div>' +
             '</div>' +
@@ -1572,6 +1572,7 @@
             'kind: Deployment\n' +
             'metadata:\n' +
             '  name: demo-web-app\n' +
+            '  namespace: demo-shop\n' +
             '  labels:\n' +
             '    app: demo-web-app\n' +
             'spec:\n' +
@@ -1615,6 +1616,7 @@
           'kind: Deployment\n' +
           'metadata:\n' +
           '  name: demo-web-app-recreate\n' +
+          '  namespace: demo-shop\n' +
           '  labels:\n' +
           '    app: demo-web-app-recreate\n' +
           'spec:\n' +
@@ -1666,9 +1668,9 @@
         var fileName = state.yamlMode === 'rolling' ? 'manifests/03-deployment-rolling-update.yaml' : 'manifests/03-deployment-recreate.yaml';
         var cmds = [
           { label: '1. 套用 Deployment', cmd: 'kubectl apply -f ' + fileName },
-          { label: '2. 觸發版本更新 (v2)', cmd: 'kubectl set image deployment/' + deployName + ' web=nginx:1.27-alpine' },
-          { label: '3. 即時查看 Rollout 狀態', cmd: 'kubectl rollout status deployment/' + deployName },
-          { label: '4. 異常時一鍵回滾', cmd: 'kubectl rollout undo deployment/' + deployName }
+          { label: '2. 觸發版本更新 (v2)', cmd: 'kubectl set image deployment/' + deployName + ' -n demo-shop web=nginx:1.27-alpine' },
+          { label: '3. 即時查看 Rollout 狀態', cmd: 'kubectl rollout status deployment/' + deployName + ' -n demo-shop' },
+          { label: '4. 異常時一鍵退版', cmd: 'kubectl rollout undo deployment/' + deployName + ' -n demo-shop' }
         ];
         elCheatsheet.innerHTML = cmds.map(function (item) {
           return (

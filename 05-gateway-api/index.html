@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>第 5 課：Kubernetes Gateway API 路由與金絲雀分流</title>
-  <meta name="description" content="互動視覺化學習 Kubernetes Gateway API（GatewayClass、Gateway、HTTPRoute、ReferenceGrant），包含 L7 請求發包測試器、金絲雀權重分流滑桿與 Ingress 對照表。" />
+  <meta name="description" content="互動視覺化學習 Kubernetes Gateway API（GatewayClass、Gateway、HTTPRoute、ReferenceGrant），包含 L7 請求發送測試器、金絲雀權重分流滑桿與 Ingress 對照表。" />
   <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -62,7 +62,7 @@
         <div class="controls-row">
           <div role="tablist" aria-label="Gateway API 實驗切換" class="tablist">
             <button id="gw-tab-arch" type="button" data-gwtab="arch" class="btn btn-tab active">1. 角色分工與架構圖</button>
-            <button id="gw-tab-l7" type="button" data-gwtab="l7" class="btn btn-tab">2. L7 請求發包測試器</button>
+            <button id="gw-tab-l7" type="button" data-gwtab="l7" class="btn btn-tab">2. L7 請求發送測試器</button>
             <button id="gw-tab-canary" type="button" data-gwtab="canary" class="btn btn-tab">3. 金絲雀權重分流 (Canary)</button>
           </div>
           <span class="muted-xs">對應 CRD：<code>gateway.networking.k8s.io/v1</code></span>
@@ -130,7 +130,7 @@
               <label for="l7-host" style="font-size: 12px; font-weight: 600;">1. 選擇 Hostname</label>
               <select id="l7-host" class="btn" style="font-weight: 500;">
                 <option value="shop.example.com">shop.example.com</option>
-                <option value="admin.example.com">admin.example.com (未設定 Listener)</option>
+                <option value="admin.example.com">admin.example.com（未匹配 HTTPRoute）</option>
               </select>
             </div>
             <div class="surface-inset" style="padding: 12px; display: flex; flex-direction: column; gap: 6px;">
@@ -152,7 +152,7 @@
 
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
             <button id="btn-send-l7" type="button" class="btn btn-primary">▶ 發送 L7 測試請求</button>
-            <span id="l7-result-badge" class="badge tint-primary">準備發送請求...</span>
+            <span id="l7-result-badge" class="badge tint-primary">準備發送請求……</span>
           </div>
 
           <div id="l7-canvas" class="surface-inset stage-canvas" style="padding: 16px;">
@@ -171,7 +171,7 @@
                 </div>
                 <div id="rule-api" class="gw-rule-card">
                   <strong style="font-size: 12px;">Rule 2：API 前綴</strong>
-                  <div class="muted-xs" style="margin-top: 4px;"><code>PathPrefix: /api</code></div>
+                  <div class="muted-xs" style="margin-top: 4px;"><code>PathPrefix: /api</code>（<code>/api/payments</code> 跨命名空間）</div>
                   <div class="muted-xs">→ <code>shop-api-v1</code> 或 <code>payments-svc</code></div>
                 </div>
                 <div id="rule-web" class="gw-rule-card">
@@ -191,7 +191,7 @@
                   <div class="muted-xs">穩定版 API Pods</div>
                 </div>
                 <div id="svc-dest-v2" class="pod-card tint-v2" style="background-color: var(--surface);">
-                  <code style="font-weight: 700; font-size: 12px;">shop-api-v2</code>
+                  <code style="font-weight: 700; font-size: 12px;">shop-api-v2 / payments-svc</code>
                   <div class="muted-xs">新版 Canary / 跨空間 Pods</div>
                 </div>
               </div>
@@ -204,9 +204,9 @@
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
             <span class="muted-xs" style="font-weight: 600;">快速切流比例：</span>
             <button type="button" data-cweight="0" class="btn canary-preset">100% v1 / 0% v2</button>
-            <button type="button" data-cweight="10" class="btn canary-preset">90% v1 / 10% v2 (初步灰度)</button>
+            <button type="button" data-cweight="10" class="btn canary-preset">90% v1 / 10% v2 (初步金絲雀)</button>
             <button type="button" data-cweight="50" class="btn canary-preset">50% v1 / 50% v2</button>
-            <button type="button" data-cweight="100" class="btn canary-preset">0% v1 / 100% v2 (全量上線)</button>
+            <button type="button" data-cweight="100" class="btn canary-preset">0% v1 / 100% v2 (全面上線)</button>
           </div>
 
           <div class="surface-inset" style="padding: 12px; display: flex; flex-direction: column; gap: 6px;">
@@ -280,7 +280,7 @@
               </tr>
               <tr>
                 <td>跨 Namespace 安全性</td>
-                <td>內建 <code>ReferenceGrant</code> 顯式授權跨命名空間轉發</td>
+                <td>內建 <code>ReferenceGrant</code> 明確授權跨命名空間轉發</td>
                 <td>缺乏標準的跨命名空間安全模型</td>
               </tr>
             </tbody>
@@ -596,6 +596,10 @@
         'spec:\n' +
         '  gatewayClassName: prod-gateway-class\n' +
         '  listeners:\n' +
+        '    - name: http\n' +
+        '      protocol: HTTP\n' +
+        '      port: 80\n' +
+        '      allowedRoutes: { namespaces: { from: Same } }\n' +
         '    - name: https\n' +
         '      protocol: HTTPS\n' +
         '      port: 443\n' +
@@ -604,6 +608,7 @@
         '        certificateRefs:\n' +
         '          - kind: Secret\n' +
         '            name: shop-tls-cert\n' +
+        '      allowedRoutes: { namespaces: { from: Same } }\n' +
         '---\n' +
         'apiVersion: gateway.networking.k8s.io/v1\n' +
         'kind: HTTPRoute\n' +
@@ -621,10 +626,34 @@
         '      backendRefs:\n' +
         '        - { name: shop-api-v2, port: 80, weight: 100 }\n' +
         '    - matches:\n' +
+        '        - path: { type: PathPrefix, value: /api/payments }\n' +
+        '      backendRefs:\n' +
+        '        - { name: payments-svc, namespace: demo-payments, port: 80 }\n' +
+        '    - matches:\n' +
         '        - path: { type: PathPrefix, value: /api }\n' +
         '      backendRefs:\n' +
         '        - { name: shop-api-v1, port: 80, weight: 80 }\n' +
-        '        - { name: shop-api-v2, port: 80, weight: 20 }';
+        '        - { name: shop-api-v2, port: 80, weight: 20 }\n' +
+        '    - matches:\n' +
+        '        - path: { type: PathPrefix, value: / }\n' +
+        '      backendRefs:\n' +
+        '        - { name: shop-web-clusterip, port: 80 }\n' +
+        '---\n' +
+        'apiVersion: v1\n' +
+        'kind: Namespace\n' +
+        'metadata:\n' +
+        '  name: demo-payments\n' +
+        '---\n' +
+        'apiVersion: gateway.networking.k8s.io/v1beta1\n' +
+        'kind: ReferenceGrant\n' +
+        'metadata:\n' +
+        '  name: allow-gateway-to-payments\n' +
+        '  namespace: demo-payments\n' +
+        'spec:\n' +
+        '  from:\n' +
+        '    - { group: gateway.networking.k8s.io, kind: HTTPRoute, namespace: demo-shop }\n' +
+        '  to:\n' +
+        '    - { group: "", kind: Service, name: payments-svc }';
 
       document.getElementById('yaml-lesson5').textContent = YAML_5;
       if (window.K8sSite) {

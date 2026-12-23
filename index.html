@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kubernetes 從無到有佈署互動圖解：全景學習地圖</title>
-  <meta name="description" content="從零開始學習 Kubernetes 佈署流程的多頁互動視覺化指南，涵蓋叢集架構、ConfigMap/Secret、三大 Probe、Deployment 雙視角、Service、Gateway API、HPA 自動擴縮與故障自癒。" />
+  <title>Kubernetes 從無到有部署互動圖解：全景學習地圖</title>
+  <meta name="description" content="從零開始學習 Kubernetes 部署流程的多頁互動視覺化指南，涵蓋叢集架構、ConfigMap/Secret、三大 Probe、Deployment 雙視角、Service、Gateway API、HPA 自動擴縮與故障自癒。" />
   <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -118,13 +118,13 @@
     <section class="ka-hero ka-hero--center">
       <div class="ka-container">
         <span class="ka-eyebrow">Kubernetes Interactive Guide · 7 堂視覺化互動課程</span>
-        <h1>Kubernetes 從無到有佈署互動圖解</h1>
+        <h1>Kubernetes 從無到有部署互動圖解</h1>
         <p class="ka-lead">
           先用下方<strong>全景互動架構圖</strong>理解外部流量與控制平面如何貫穿整個叢集，再依序進入 7 堂實作動畫課程（含 <code class="inline-code">Gateway API</code>、<code class="inline-code">HPA 自動擴縮</code> 與 <code class="inline-code">故障自動重啟</code>）。
         </p>
         <div class="ka-hero__actions">
           <a class="ka-btn ka-btn--primary" href="./01-cluster-and-pod/index.html">從第 1 課開始 →</a>
-          <a class="ka-btn" href="./07-end-to-end-deploy/index.html">跳至完整佈署沙盒</a>
+          <a class="ka-btn" href="./07-end-to-end-deploy/index.html">跳至完整部署實戰沙盒</a>
         </div>
       </div>
     </section>
@@ -136,7 +136,7 @@
         <div class="controls-row">
           <div>
             <h2>端到端全景互動架構圖</h2>
-            <p class="muted-xs" style="margin-top: 2px;">點擊步驟按鈕或架構圖中的任一元件，觀察不同佈署階段如何串聯流量。</p>
+            <p class="muted-xs" style="margin-top: 2px;">點擊步驟按鈕或架構圖中的任一元件，觀察不同部署階段如何串聯流量。</p>
           </div>
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
             <button id="btn-tour-toggle" type="button" class="btn btn-primary">▶ 自動導覽</button>
@@ -161,7 +161,7 @@
                   <span class="badge tint-primary">第 1 課</span>
                 </div>
                 <div class="muted-xs" style="margin-top: 4px;"><code>kube-apiserver</code> • <code>etcd</code> • <code>scheduler</code></div>
-                <div class="muted-xs" style="margin-top: 2px;">接收 YAML 宣告並調度 Pod</div>
+                <div class="muted-xs" style="margin-top: 2px;">接收 YAML 宣告並排程 Pod</div>
               </div>
 
               <div id="node-config" data-stage="2" class="arch-node">
@@ -307,7 +307,7 @@
         {
           id: 5,
           title: '步驟 5：Gateway API 打造 L7 外部入口與金絲雀分流（第 5 課）',
-          desc: '新一代官方標準將 GatewayClass、Gateway 與 HTTPRoute 依角色解耦，實現 TLS 終止、Host/Path/Header 精準路由與權重比例灰度切換。',
+          desc: '新一代官方標準將 GatewayClass、Gateway 與 HTTPRoute 依角色解耦，實現 TLS 終止、Host/Path/Header 精準路由與權重比例金絲雀切換。',
           href: './05-gateway-api/index.html',
           manifest: 'manifests/05-gateway-api.yaml',
           activeIds: ['node-user', 'node-gateway', 'node-service', 'node-pods'],
@@ -319,7 +319,7 @@
         },
         {
           id: 6,
-          title: '步驟 6：HPA 自動擴縮容與故障自動重啟（第 6 課）',
+          title: '步驟 6：HPA 自動擴縮與故障自動重啟（第 6 課）',
           desc: 'Metrics Server 回報負載給 HPA，CPU 超標時立即擴展 (Scale Out)、低於目標等待冷卻視窗後縮小 (Scale In)；故障時 kubelet 與 Controller 自動重啟或跨節點補建。',
           href: './06-hpa-and-self-healing/index.html',
           manifest: 'manifests/06-hpa.yaml',
@@ -383,7 +383,7 @@
           num: '05',
           badge: '重點章節',
           title: 'Gateway API 路由與金絲雀分流',
-          desc: '掌握 GatewayClass / Gateway / HTTPRoute 分層設計，使用 L7 請求發包器與 Canary 權重滑桿即時觀察流量切分。',
+          desc: '掌握 GatewayClass / Gateway / HTTPRoute 分層設計，使用 L7 請求發送測試器與 Canary 權重滑桿即時觀察流量切分。',
           href: './05-gateway-api/index.html',
           yaml: '05-gateway-api.yaml'
         },
@@ -398,8 +398,8 @@
         {
           num: '07',
           badge: '端到端實戰',
-          title: '從 0 到上線完整佈署沙盒',
-          desc: '從零建立全部 6 層資源並接通外部 Gateway 流量，再現場演練版本升級、流量擴容與故障修復。',
+          title: '從 0 到上線完整部署實戰沙盒',
+          desc: '從零建立全部 6 層資源並接通外部 Gateway 流量，再現場演練版本升級、流量擴展與故障修復。',
           href: './07-end-to-end-deploy/index.html',
           yaml: '全部 manifests 串聯'
         }

@@ -1,6 +1,6 @@
-# Kubernetes 從無到有佈署互動圖解（多頁視覺化學習網站）
+# Kubernetes 從無到有部署互動圖解（多頁視覺化學習網站）
 
-以純原生 HTML / CSS / JavaScript 建置的多頁互動視覺化教學網站，已接入 **Knowledge Atlas 統一靜態知識頁框架（`framework/v1`）**，從零認識 Kubernetes 叢集架構一路走到 Gateway API 對外曝光、HPA 自動擴縮與故障自癒。
+以純原生 HTML / CSS / JavaScript 建置的多頁互動視覺化教學網站，已接入 **Knowledge Atlas 統一靜態知識頁框架（`framework/v1`）**，從零認識 Kubernetes 叢集架構一路走到 Gateway API 對外開放、HPA 自動擴縮與故障自癒。
 
 ## 線上互動網站（GitHub Pages）
 
@@ -11,7 +11,7 @@
 - **第 4 課：Service 導流與 EndpointSlice** — https://beexify.github.io/k8s-guide/04-service-networking/
 - **第 5 課：Gateway API 路由與金絲雀分流** — https://beexify.github.io/k8s-guide/05-gateway-api/
 - **第 6 課：HPA 自動擴縮與故障重啟自癒** — https://beexify.github.io/k8s-guide/06-hpa-and-self-healing/
-- **第 7 課：從 0 到上線完整佈署實戰沙盒** — https://beexify.github.io/k8s-guide/07-end-to-end-deploy/
+- **第 7 課：從 0 到上線完整部署實戰沙盒** — https://beexify.github.io/k8s-guide/07-end-to-end-deploy/
 
 ## 目錄與檔案結構
 

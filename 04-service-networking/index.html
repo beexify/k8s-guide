@@ -163,7 +163,7 @@
                 <td><code>NodePort</code></td>
                 <td>是（<code>&lt;NodeIP&gt;:30000-32767</code>）</td>
                 <td>L4</td>
-                <td>測試環境、無雲端 LB 的地端叢集直接暴露埠號</td>
+                <td>測試環境、無雲端 LB 的地端叢集直接對外開放埠號</td>
               </tr>
               <tr>
                 <td><code>LoadBalancer</code></td>
@@ -175,7 +175,7 @@
           </table>
         </div>
         <p class="muted-xs" style="font-size: 13px;">
-          注意：傳統 Service 只看得到 L4 IP 與埠號，無法根據 HTTP 網域 (<code>Host</code>)、網址路徑 (<code>/api</code>) 或權重 (Canary) 做智慧分流 — 這就是第 5 課 <strong>Gateway API</strong> 的登場時機！
+          注意：傳統 Service 只看得到 L4 IP 與埠號，無法根據 HTTP 網域 (<code>Host</code>)、網址路徑 (<code>/api</code>) 或權重 (Canary) 做智慧分流——這就是第 5 課 <strong>Gateway API</strong> 的登場時機！
         </p>
       </section>
 
@@ -218,11 +218,11 @@
           callerSub: '呼叫 DNS: http://shop-web-clusterip.demo-shop.svc.cluster.local',
           hopTitle: 'Service ClusterIP (10.96.45.12:80) + kube-proxy',
           hopSub: '透過 iptables / IPVS 規則將請求平均分配到 3 個後端 Pod',
-          explain: 'ClusterIP 是最安全且最常用的類型：僅在叢集內部可達，外部無法直接連線，最適合搭配第 5 課的 Gateway API 對外曝光。',
+          explain: 'ClusterIP 是最安全且最常用的類型：僅在叢集內部可達，外部無法直接連線，最適合搭配第 5 課的 Gateway API 對外開放。',
           color: 'var(--v1)'
         },
         NodePort: {
-          callerTitle: '外部客戶端 / 地端測試機',
+          callerTitle: '外部用戶端 / 地端測試機',
           callerSub: '連線至任一節點 http://<Node-IP>:30080',
           hopTitle: 'Worker Node :30080 → Service kube-proxy 跨節點轉發',
           hopSub: '即使連到 Node-1，kube-proxy 仍可跨節點轉送到 Node-2 / Node-3 的 Pod',
@@ -389,7 +389,7 @@
         epTimers.push(setTimeout(function () {
           epPods[1].status = 'Ready';
           epPods[1].active = true;
-          document.getElementById('ep-note').textContent = '新 Pod IP (10.244.1.14) 已通過檢查並註冊進 EndpointSlice！呼叫 Service DNS 的用戶完全無感。';
+          document.getElementById('ep-note').textContent = '新 Pod IP (10.244.1.14) 已通過檢查並註冊進 EndpointSlice！呼叫 Service DNS 的使用者完全無感。';
           renderEndpoints();
         }, 2200));
       });
@@ -403,7 +403,38 @@
         '  name: shop-web-clusterip\n' +
         '  namespace: demo-shop\n' +
         'spec:\n' +
-        '  type: ClusterIP          # 可切換為 NodePort 或 LoadBalancer\n' +
+        '  type: ClusterIP          # 僅供叢集內部呼叫\n' +
+        '  selector:\n' +
+        '    app: demo-web-app\n' +
+        '  ports:\n' +
+        '    - name: http\n' +
+        '      protocol: TCP\n' +
+        '      port: 80\n' +
+        '      targetPort: 80\n' +
+        '---\n' +
+        'apiVersion: v1\n' +
+        'kind: Service\n' +
+        'metadata:\n' +
+        '  name: shop-web-nodeport\n' +
+        '  namespace: demo-shop\n' +
+        'spec:\n' +
+        '  type: NodePort           # 在每台 Worker Node 開啟 30080 埠\n' +
+        '  selector:\n' +
+        '    app: demo-web-app\n' +
+        '  ports:\n' +
+        '    - name: http\n' +
+        '      protocol: TCP\n' +
+        '      port: 80\n' +
+        '      targetPort: 80\n' +
+        '      nodePort: 30080\n' +
+        '---\n' +
+        'apiVersion: v1\n' +
+        'kind: Service\n' +
+        'metadata:\n' +
+        '  name: shop-web-lb\n' +
+        '  namespace: demo-shop\n' +
+        'spec:\n' +
+        '  type: LoadBalancer       # 由雲端供應商配置對外公開 IP\n' +
         '  selector:\n' +
         '    app: demo-web-app\n' +
         '  ports:\n' +

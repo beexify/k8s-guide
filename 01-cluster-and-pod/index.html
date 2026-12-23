@@ -53,7 +53,7 @@
     <section class="ka-hero">
       <div class="ka-container">
         <span class="ka-eyebrow">Lesson 01 · manifests/01-namespace-and-pod.yaml</span>
-        <h1>第 1 課：認識 K8s 叢集與建立第一個 Pod</h1>
+        <h1>第 1 課：認識 Kubernetes 叢集與建立第一個 Pod</h1>
         <p class="ka-lead">
           了解執行 <code class="inline-code">kubectl apply</code> 後 Control Plane 與 Worker Node 幕後發生什麼事，以及為什麼實務上不會單獨使用裸 Pod。
         </p>
@@ -95,7 +95,7 @@
               </div>
               <div id="cp-apiserver" class="comp-box">
                 <strong style="font-size: 13px;">2. kube-apiserver</strong>
-                <div class="muted-xs">驗證身份與 YAML 格式，寫入叢集期望狀態</div>
+                <div class="muted-xs">驗證身分與 YAML 格式，寫入叢集期望狀態</div>
               </div>
               <div id="cp-etcd" class="comp-box">
                 <strong style="font-size: 13px;">3. etcd（分散式資料庫）</strong>
@@ -443,7 +443,7 @@
           elMngPill.className = 'badge tint-warning';
           elMngPill.textContent = '自動補建中 (0/1)';
           elMngBox.innerHTML = '<div class="pod-card tint-creating pod-creating"><code style="font-weight:700;font-size:12px;">demo-web-x9k4m</code><div style="font-size:12px;color:var(--warning);">ContainerCreating...</div><div class="probe-bar-track"><div class="probe-bar-fill"></div></div></div>';
-          elMngNote.textContent = '新 Pod 正在 worker-node-2 上啟動並執行健康檢查...';
+          elMngNote.textContent = '新 Pod 正在 worker-node-2 上啟動並執行健康檢查……';
         }
       }
 

@@ -53,11 +53,10 @@ metadata:
 spec:
   parentRefs:
     - name: shop-gateway
-      sectionName: http
   hostnames:
     - "shop.example.com"
   rules:
-    # 規則 1：Header 精準灰度測試（X-Env: canary 直接導向 v2）
+    # 規則 1：Header 精準金絲雀測試（X-Env: canary 直接導向 v2）
     - matches:
         - path:
             type: PathPrefix
@@ -69,7 +68,16 @@ spec:
         - name: shop-api-v2
           port: 80
           weight: 100
-    # 規則 2：/api 路徑權重金絲雀分流（v1 80% / v2 20%）
+    # 規則 2：/api/payments 經 ReferenceGrant 跨命名空間導向金流服務
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/payments
+      backendRefs:
+        - name: payments-svc
+          namespace: demo-payments
+          port: 80
+    # 規則 3：/api 路徑權重金絲雀分流（v1 80% / v2 20%）
     - matches:
         - path:
             type: PathPrefix
@@ -81,7 +89,7 @@ spec:
         - name: shop-api-v2
           port: 80
           weight: 20
-    # 規則 3：預設首頁與前端靜態路徑
+    # 規則 4：預設首頁與前端靜態路徑
     - matches:
         - path:
             type: PathPrefix
@@ -89,6 +97,11 @@ spec:
       backendRefs:
         - name: shop-web-clusterip
           port: 80
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo-payments
 ---
 apiVersion: gateway.networking.k8s.io/v1beta1
 kind: ReferenceGrant

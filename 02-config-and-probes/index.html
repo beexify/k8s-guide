@@ -262,7 +262,7 @@
         desiredCfg = document.getElementById('cfg-input').value;
         if (injMode === 'vol') {
           elInjBadge.className = 'badge tint-warning';
-          elInjBadge.textContent = 'kubelet 同步檔案中...';
+          elInjBadge.textContent = 'kubelet 同步檔案中……';
           setTimeout(function () {
             podCfg = desiredCfg;
             renderInjection();
@@ -400,7 +400,7 @@
             probeTick++;
             if (probeTick < 3) {
               elStartupB.textContent = '檢查中 (' + (probeTick + 1) + '/12)';
-              pushLog('startupProbe 檢查中...（第 ' + (probeTick + 1) + ' 次）', 'warn');
+              pushLog('startupProbe 檢查中……（第 ' + (probeTick + 1) + ' 次）', 'warn');
             } else {
               clearProbeTimer();
               setProbeMode('healthy');
@@ -428,7 +428,7 @@
           elPodBox.className = 'pod-card tint-terminating';
           elPodState.className = 'badge tint-error';
           elPodState.textContent = 'Deadlock (無回應)';
-          elTrafficStat.textContent = '等待 livenessProbe 達失敗門檻...';
+          elTrafficStat.textContent = '等待 livenessProbe 達失敗門檻……';
           elStartupB.className = 'badge tint-success'; elStartupB.textContent = '已通過';
           elReadinessB.className = 'badge tint-error'; elReadinessB.textContent = 'Timeout';
           elLivenessB.className = 'badge tint-error'; elLivenessB.textContent = 'Failed (1/3)';
@@ -441,7 +441,7 @@
               elLivenessB.textContent = 'Failed (2/3)';
               pushLog('程式卡死：livenessProbe 失敗 2/3', 'err');
             } else if (probeTick === 2) {
-              elLivenessB.textContent = 'Failed (3/3) → 觸發重啟!';
+              elLivenessB.textContent = 'Failed (3/3) → 觸發重啟！';
               elPodState.textContent = 'Killing & Restarting...';
               restarts++;
               elRestarts.textContent = String(restarts);
@@ -468,6 +468,15 @@
         '  namespace: demo-shop\n' +
         'data:\n' +
         '  LOG_LEVEL: "info"\n' +
+        '---\n' +
+        'apiVersion: v1\n' +
+        'kind: Secret\n' +
+        'metadata:\n' +
+        '  name: shop-app-secret\n' +
+        '  namespace: demo-shop\n' +
+        'type: Opaque\n' +
+        'stringData:\n' +
+        '  DB_PASSWORD: "super-secret-demo-password"\n' +
         '---\n' +
         'apiVersion: apps/v1\n' +
         'kind: Deployment\n' +

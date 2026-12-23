@@ -8,29 +8,29 @@
 #
 # 常用操作指令：
 #   1. 套用此範例檔案：
-#      kubectl apply -f deployment-rolling-update.yaml
+#      kubectl apply -f 03-deployment-rolling-update.yaml
 #   2. 觸發滾動更新（將映像檔從 v1 升級為 v2）：
-#      kubectl set image deployment/demo-web-app web=nginx:1.27-alpine
+#      kubectl set image deployment/demo-web-app -n demo-shop web=nginx:1.27-alpine
 #   3. 即時觀察更新進度：
-#      kubectl rollout status deployment/demo-web-app
+#      kubectl rollout status deployment/demo-web-app -n demo-shop
 #   4. 查看歷史修訂版本：
-#      kubectl rollout history deployment/demo-web-app
-#   5. 若新版有問題，一鍵回滾至上一版：
-#      kubectl rollout undo deployment/demo-web-app
+#      kubectl rollout history deployment/demo-web-app -n demo-shop
+#   5. 若新版有問題，一鍵退版至上一版：
+#      kubectl rollout undo deployment/demo-web-app -n demo-shop
 # ==============================================================================
 
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: demo-web-app
-  namespace: default
+  namespace: demo-shop
   labels:
     app: demo-web-app
     env: example
 spec:
   # 期望維持的 Pod 副本數量
   replicas: 4
-  # 保留的舊版 ReplicaSet 數量（用於 rollout undo 回滾）
+  # 保留的舊版 ReplicaSet 數量（用於 rollout undo 退版）
   revisionHistoryLimit: 5
 
   # 注意：selector.matchLabels 刻意「不包含」version 標籤，
@@ -90,7 +90,7 @@ spec:
             periodSeconds: 5
             failureThreshold: 3
 
-          # livenessProbe 用於偵測容器是否死鎖或無回應，失敗時由 kubelet 重啟容器
+          # livenessProbe 用於偵測容器是否死結 (Deadlock) 或無回應，失敗時由 kubelet 重啟容器
           livenessProbe:
             httpGet:
               path: /
@@ -109,7 +109,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: demo-web-app-svc
-  namespace: default
+  namespace: demo-shop
   labels:
     app: demo-web-app
 spec:

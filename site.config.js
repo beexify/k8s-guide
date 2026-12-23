@@ -6,7 +6,7 @@
 window.KA_SITE = {
   id: 'k8s-guide',
   title: 'Kubernetes Interactive Guide',
-  zhTitle: 'Kubernetes 從無到有佈署圖解',
+  zhTitle: 'Kubernetes 從無到有部署圖解',
   accent: 'blue',
   repoUrl: 'https://github.com/beexify/k8s-guide',
   navMode: 'dropdown',
@@ -20,7 +20,7 @@ window.KA_SITE = {
     },
     {
       id: '01',
-      title: '第 1 課：叢集基礎與第一個 Pod',
+      title: '第 1 課：叢集架構與第一個 Pod',
       shortTitle: '01 叢集與Pod',
       path: '01-cluster-and-pod/index.html'
     },
@@ -56,7 +56,7 @@ window.KA_SITE = {
     },
     {
       id: '07',
-      title: '第 7 課：從 0 到上線完整佈署沙盒',
+      title: '第 7 課：從 0 到上線完整部署實戰沙盒',
       shortTitle: '07 實戰總演練',
       path: '07-end-to-end-deploy/index.html'
     }
