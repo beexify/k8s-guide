@@ -793,7 +793,7 @@
         steps.push({
           stepIndex: 0,
           title: '初始穩定狀態',
-          description: '叢集共有 ' + replicas + ' 個 v1 Pod 穩定運行中。觸發映像檔更新至 v2（nginx:1.27-alpine），Deployment Controller 依據 maxPods=' + maxPods + '（replicas+' + maxSurge + '）與 minAvailable=' + minAvailable + '（replicas-' + maxUnavailable + '）開始計算滾動更新批次。',
+          description: '叢集共有 ' + replicas + ' 個 v1 Pod 穩定運行中。觸發映像檔更新至 v2（nginx:1.27-alpine），Deployment Controller 依據 maxPods=' + maxPods + '（replicas+' + maxSurge + '）與 minAvailable=' + minAvailable + '（max(0, replicas-' + maxUnavailable + ')）開始計算滾動更新批次。',
           oldPods: clonePods(oldPods),
           newPods: clonePods(newPods),
           metrics: computeMetrics(oldPods, newPods, replicas),

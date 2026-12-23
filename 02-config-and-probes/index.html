@@ -122,7 +122,7 @@
         <div class="controls-row">
           <div>
             <h2>實驗 2：三大健康檢查（Startup / Readiness / Liveness）故障模擬器</h2>
-            <p class="muted-xs" style="margin-top: 2px;">點選不同故障情境，觀察 kubelet 如何決定「阻擋檢查」、「摘除 Service 流量」或「強制重啟容器」。</p>
+            <p class="muted-xs" style="margin-top: 2px;">點擊不同故障情境，觀察三大 Probe 如何觸發「啟動期間暫緩檢查」、「摘除 Service 流量」或「強制重啟容器」。</p>
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 6px;">
             <button type="button" data-fault="healthy" class="btn btn-success fault-btn">✓ 恢復健康</button>
