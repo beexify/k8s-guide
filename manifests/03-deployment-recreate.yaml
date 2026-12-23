@@ -1,5 +1,5 @@
 # ==============================================================================
-# Kubernetes Deployment 範例：Recreate (重建更新)
+# Kubernetes Deployment 範例：Recreate（重建更新）
 # ==============================================================================
 # 說明：
 #   Recreate 策略會在建立任何新版 Pod 之前，先把「所有」現有的舊版 Pod 全部終止。
@@ -17,7 +17,7 @@
 #
 # 常用操作指令：
 #   1. 套用此範例檔案：
-#      kubectl apply -f 03-deployment-recreate.yaml
+#      kubectl apply -f manifests/03-deployment-recreate.yaml
 #   2. 觸發重建更新（將映像檔從 v1 升級為 v2，期間會短暫中斷服務）：
 #      kubectl set image deployment/demo-web-app-recreate -n demo-shop web=nginx:1.27-alpine
 #   3. 即時觀察更新進度：

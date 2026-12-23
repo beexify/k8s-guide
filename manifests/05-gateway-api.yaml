@@ -9,6 +9,9 @@
 #   - ReferenceGrant：允許跨 Namespace 安全引用後端 Service
 #
 # 前置條件：叢集需已安裝 Gateway API CRD 與任一相容實作（如 Envoy Gateway / Cilium）
+# 常用指令：
+#   kubectl apply -f manifests/05-gateway-api.yaml
+#   kubectl get gateway,httproute -n demo-shop
 # ==============================================================================
 
 apiVersion: gateway.networking.k8s.io/v1
@@ -56,7 +59,16 @@ spec:
   hostnames:
     - "shop.example.com"
   rules:
-    # 規則 1：Header 精準金絲雀測試（X-Env: canary 直接導向 v2）
+    # 規則 1：/api/payments 經 ReferenceGrant 跨命名空間導向金流服務（最長路徑優先）
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/payments
+      backendRefs:
+        - name: payments-svc
+          namespace: demo-payments
+          port: 80
+    # 規則 2：Header 精準金絲雀測試（PathPrefix: /api + X-Env: canary 直接導向 v2）
     - matches:
         - path:
             type: PathPrefix
@@ -68,15 +80,6 @@ spec:
         - name: shop-api-v2
           port: 80
           weight: 100
-    # 規則 2：/api/payments 經 ReferenceGrant 跨命名空間導向金流服務
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /api/payments
-      backendRefs:
-        - name: payments-svc
-          namespace: demo-payments
-          port: 80
     # 規則 3：/api 路徑權重金絲雀分流（v1 80% / v2 20%）
     - matches:
         - path:

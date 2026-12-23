@@ -436,7 +436,7 @@
   <main>
     <section class="ka-hero">
       <div class="ka-container">
-        <span class="ka-eyebrow">Lesson 03 · manifests/03-deployment-rolling-update.yaml</span>
+        <span class="ka-eyebrow">Lesson 03 · manifests/03-deployment-*.yaml</span>
         <h1>第 3 課：Kubernetes Deployment 更新機制互動圖解</h1>
         <p class="ka-lead">
           透過即時動畫模擬 <code class="inline-code">RollingUpdate</code>（滾動更新）與 <code class="inline-code">Recreate</code>（重建更新）的 Pod 生命週期、Service 流量導向與可用性變化，並切換 ReplicaSet / Node 雙視角。
@@ -636,7 +636,7 @@
                 <td>否（確保任一時刻僅存在單一版本）</td>
               </tr>
               <tr>
-                <td>峰值資源需求</td>
+                <td>尖峰資源需求</td>
                 <td>較高（最多同時存在 <code>replicas + maxSurge</code> 個 Pod）</td>
                 <td>最低（最多不超過 <code>replicas</code> 個 Pod）</td>
               </tr>
@@ -1360,11 +1360,11 @@
             '<div class="metrics-grid">' +
               '<div class="surface-card metric-pill">' +
                 '<span class="muted-xs">可用 Pod (Ready)</span>' +
-                '<code><strong>' + m.totalReady + ' / ' + state.replicas + '</strong>' + (strategyType === 'rolling' ? ' <span class="muted-xs">(下限 ' + step.minAvailable + ')</span>' : '') + '</code>' +
+                '<code><strong>' + m.totalReady + ' / ' + state.replicas + '</strong>' + (strategyType === 'rolling' ? ' <span class="muted-xs">（下限 ' + step.minAvailable + '）</span>' : '') + '</code>' +
               '</div>' +
               '<div class="surface-card metric-pill">' +
                 '<span class="muted-xs">總計 Pod (Total)</span>' +
-                '<code><strong>' + m.totalPods + '</strong>' + (strategyType === 'rolling' ? ' <span class="muted-xs">(上限 ' + step.maxPods + ')</span>' : ' <span class="muted-xs">(上限 ' + state.replicas + ')</span>') + '</code>' +
+                '<code><strong>' + m.totalPods + '</strong>' + (strategyType === 'rolling' ? ' <span class="muted-xs">（上限 ' + step.maxPods + '）</span>' : ' <span class="muted-xs">（上限 ' + state.replicas + '）</span>') + '</code>' +
               '</div>' +
               '<div class="surface-card metric-pill">' +
                 '<span class="muted-xs">Ready 版本分布</span>' +

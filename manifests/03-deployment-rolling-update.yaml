@@ -1,5 +1,5 @@
 # ==============================================================================
-# Kubernetes Deployment 範例：RollingUpdate (滾動更新)
+# Kubernetes Deployment 範例：RollingUpdate（滾動更新）
 # ==============================================================================
 # 說明：
 #   RollingUpdate 是 Kubernetes Deployment 的預設更新策略。
@@ -8,7 +8,7 @@
 #
 # 常用操作指令：
 #   1. 套用此範例檔案：
-#      kubectl apply -f 03-deployment-rolling-update.yaml
+#      kubectl apply -f manifests/03-deployment-rolling-update.yaml
 #   2. 觸發滾動更新（將映像檔從 v1 升級為 v2）：
 #      kubectl set image deployment/demo-web-app -n demo-shop web=nginx:1.27-alpine
 #   3. 即時觀察更新進度：

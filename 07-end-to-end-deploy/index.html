@@ -141,7 +141,7 @@
                   </div>
                   <div id="lbox-hpa" class="layer-box">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                      <strong style="font-size: 12px;">6. HPA (2~8 副本自動擴縮)</strong>
+                      <strong style="font-size: 12px;">6. HPA（2~8 副本自動擴縮）</strong>
                       <span id="tag-hpa" class="badge" style="background-color: var(--secondary); color: var(--muted);">未建立</span>
                     </div>
                   </div>
@@ -207,30 +207,30 @@
           title: '步驟 0：空白叢集',
           cmd: '$ kubectl get all -n demo-shop',
           out: 'No resources found in demo-shop namespace.',
-          explain: '叢集目前尚未建立任何業務資源，接下來依序建立隔離空間、設定、運算副本、內部 Service、外部 Gateway 與自動擴縮規則。',
+          explain: '叢集目前尚未建立任何業務資源，接下來依序建立命名空間（Namespace）、設定、運算副本、內部 Service、外部 Gateway 與自動擴縮規則。',
           ns: false, cfg: false, deploy: false, svc: false, gw: false, hpa: false, traffic: false,
           podsHtml: '尚未建立 Deployment'
         },
         {
           title: '步驟 1：建立 Namespace (demo-shop)',
           cmd: '$ kubectl apply -f manifests/01-namespace-and-pod.yaml',
-          out: 'namespace/demo-shop created',
-          explain: '先建立專屬 Namespace，避免服務與其他系統混雜並方便權限與資源管理。',
+          out: 'namespace/demo-shop created\npod/demo-standalone-pod created',
+          explain: '先建立專屬 Namespace（同時建立第 1 課示範用的獨立裸 Pod），避免服務與其他系統混雜並方便權限與資源管理。',
           ns: true, cfg: false, deploy: false, svc: false, gw: false, hpa: false, traffic: false,
           podsHtml: '等待設定檔與 Deployment……'
         },
         {
           title: '步驟 2：建立 ConfigMap 與 Secret',
           cmd: '$ kubectl apply -f manifests/02-configmap-secret.yaml',
-          out: 'configmap/shop-app-config created\nsecret/shop-app-secret created',
-          explain: '先備妥環境設定與密鑰，待會 Deployment 啟動 Pod 時才能立刻掛載讀取。',
+          out: 'configmap/shop-app-config created\nsecret/shop-app-secret created\ndeployment.apps/demo-shop-config-app created',
+          explain: '先備妥環境設定與密鑰（此範例檔亦包含示範用的組態掛載 Deployment），待會正式 Deployment 啟動 Pod 時就能立即讀取。',
           ns: true, cfg: true, deploy: false, svc: false, gw: false, hpa: false, traffic: false,
           podsHtml: '設定就緒，等待 Deployment……'
         },
         {
           title: '步驟 3：建立 Deployment 並啟動 4 個 v1 Pod',
           cmd: '$ kubectl apply -f manifests/03-deployment-rolling-update.yaml',
-          out: 'deployment.apps/demo-web-app created\n# 等待 Pod 通過 readinessProbe……\nNAME                           READY   STATUS\ndemo-web-app-v1-a8f2c          1/1     Running\ndemo-web-app-v1-b3d91          1/1     Running\ndemo-web-app-v1-c7e42          1/1     Running\ndemo-web-app-v1-d1a08          1/1     Running',
+          out: 'deployment.apps/demo-web-app created\nservice/demo-web-app-svc created\n# 等待 Pod 通過 readinessProbe……\nNAME                           READY   STATUS\ndemo-web-app-v1-a8f2c          1/1     Running\ndemo-web-app-v1-b3d91          1/1     Running\ndemo-web-app-v1-c7e42          1/1     Running\ndemo-web-app-v1-d1a08          1/1     Running',
           explain: 'Deployment 透過 ReplicaSet 在不同 Worker Node 上拉起 Pod，並驗證通過 readinessProbe 與 livenessProbe。',
           ns: true, cfg: true, deploy: true, svc: false, gw: false, hpa: false, traffic: false,
           podsHtml: '<span class="badge tint-primary">4× v1 Ready</span>（<code>10.244.1.8</code>, <code>10.244.2.9</code> 等）'
@@ -238,7 +238,7 @@
         {
           title: '步驟 4：建立 Service 彙整 Pod Endpoints',
           cmd: '$ kubectl apply -f manifests/04-services.yaml',
-          out: 'service/shop-web-clusterip created\n# EndpointSlice 已自動綁定 4 個 Ready IP',
+          out: 'service/shop-web-clusterip created\nservice/shop-web-nodeport created\nservice/shop-web-lb created\n# EndpointSlice 已自動綁定 4 個 Ready IP',
           explain: 'Service 給定固定內部虛擬 IP 與 DNS，但此時還只能從叢集內部存取。',
           ns: true, cfg: true, deploy: true, svc: true, gw: false, hpa: false, traffic: false,
           podsHtml: '<span class="badge tint-primary">4× v1 Ready</span>（已註冊進 Service）'
@@ -246,7 +246,7 @@
         {
           title: '步驟 5：建立 Gateway API 接通外部真實流量！',
           cmd: '$ kubectl apply -f manifests/05-gateway-api.yaml',
-          out: 'gatewayclass/prod-gateway-class created\ngateway/shop-gateway programmed (Address: 203.0.113.50)\nhttproute/shop-http-route accepted',
+          out: 'gatewayclass/prod-gateway-class created\ngateway/shop-gateway programmed (Address: 203.0.113.50)\nhttproute/shop-http-route accepted\nnamespace/demo-payments created\nreferencegrant.gateway.networking.k8s.io/allow-gateway-to-payments created',
           explain: 'Gateway 取得外部 IP 並載入 HTTPRoute 規則，外部使用者的 HTTPS 請求正式一路連通至底層 Pod！',
           ns: true, cfg: true, deploy: true, svc: true, gw: true, hpa: false, traffic: true,
           podsHtml: '<span class="badge tint-success">4× v1 Ready</span>（持續接收外部流量中）'
@@ -262,6 +262,7 @@
       ];
 
       var stepIdx = 0;
+      var liveReplicas = 4;
       var autoTimer = null;
       var rafId = null;
       var flows = [];
@@ -345,6 +346,7 @@
 
       function renderE2e() {
         var st = E2E_STEPS[stepIdx];
+        liveReplicas = 4;
         document.getElementById('e2e-step-strip').innerHTML = E2E_STEPS.map(function (_, i) {
           return '<button type="button" data-e2estep="' + i + '" class="btn ' + (i === stepIdx ? 'btn-primary' : '') + '">S' + i + '</button>';
         }).join('');
@@ -372,7 +374,7 @@
         document.getElementById('btn-e2e-prev').disabled = stepIdx <= 0;
         document.getElementById('btn-e2e-next').disabled = stepIdx >= E2E_STEPS.length - 1;
 
-        var opsDisabled = !st.traffic;
+        var opsDisabled = !st.hpa;
         ['btn-ops-rollout', 'btn-ops-hpa', 'btn-ops-heal'].forEach(function (id) {
           document.getElementById(id).disabled = opsDisabled;
         });
@@ -417,35 +419,40 @@
         document.getElementById('e2e-term-title').textContent = 'Day-2 演練：零中斷滾動更新至 v2';
         document.getElementById('e2e-term-cmd').textContent = '$ kubectl set image deployment/demo-web-app web=nginx:1.27-alpine -n demo-shop';
         document.getElementById('e2e-term-out').textContent = 'deployment.apps/demo-web-app image updated\nWaiting for rollout to finish: 1 new replica ready...\ndeployment "demo-web-app" successfully rolled out';
-        document.getElementById('e2e-pods-preview').innerHTML = '<span class="badge tint-success">4× v2 Ready</span>（平滑替換完成，全程 0 中斷）';
+        document.getElementById('tag-deploy').textContent = liveReplicas + ' Ready';
+        document.getElementById('tag-svc').textContent = liveReplicas + ' Endpoints';
+        document.getElementById('e2e-pods-preview').innerHTML = '<span class="badge tint-success">' + liveReplicas + '× v2 Ready</span>（平滑替換完成，全程 0 中斷）';
       });
 
       document.getElementById('btn-ops-hpa').addEventListener('click', function () {
+        liveReplicas = 6;
         document.getElementById('e2e-term-title').textContent = 'Day-2 演練：流量高峰觸發 HPA 擴展';
         document.getElementById('e2e-term-cmd').textContent = '$ kubectl get hpa demo-web-app-hpa -n demo-shop';
-        document.getElementById('e2e-term-out').textContent = 'TARGETS: 92%/60% -> Scaling deployment/demo-web-app from 4 to 6\nService EndpointSlice 已自動擴充至 6 個健康端點';
-        document.getElementById('tag-deploy').textContent = '6 Ready';
-        document.getElementById('tag-svc').textContent = '6 Endpoints';
-        document.getElementById('e2e-pods-preview').innerHTML = '<span class="badge tint-warning">6× Pod Ready</span>（HPA 自動擴展分流中）';
+        document.getElementById('e2e-term-out').textContent = 'TARGETS: 92%/60% -> Scaling deployment/demo-web-app from 4 to 6\nService EndpointSlice 已自動更新為 6 個健康端點';
+        document.getElementById('tag-deploy').textContent = liveReplicas + ' Ready';
+        document.getElementById('tag-svc').textContent = liveReplicas + ' Endpoints';
+        document.getElementById('e2e-pods-preview').innerHTML = '<span class="badge tint-warning">' + liveReplicas + '× Pod Ready</span>（HPA 自動擴展分流中）';
       });
 
       document.getElementById('btn-ops-heal').addEventListener('click', function () {
         document.getElementById('e2e-term-title').textContent = 'Day-2 演練：單一 Pod 異常自動修復';
         document.getElementById('e2e-term-cmd').textContent = '$ kubectl get events -n demo-shop --sort-by=.lastTimestamp';
         document.getElementById('e2e-term-out').textContent = 'Warning  Unhealthy   Liveness probe failed -> Killing container\nNormal   Created     kubelet restarted container (RESTARTS=1)\nNormal   Ready       Pod restored to Service Endpoints';
-        document.getElementById('e2e-pods-preview').innerHTML = '<span class="badge tint-success">自癒恢復 Ready</span>（RESTARTS: 1，服務無感）';
+        document.getElementById('tag-deploy').textContent = liveReplicas + ' Ready';
+        document.getElementById('tag-svc').textContent = liveReplicas + ' Endpoints';
+        document.getElementById('e2e-pods-preview').innerHTML = '<span class="badge tint-success">' + liveReplicas + '× Pod Ready（自癒恢復，RESTARTS: 1）</span>';
       });
 
       var ALL_CMDS =
-        '# 1. 建立 Namespace\n' +
+        '# 1. 建立 Namespace 與範例裸 Pod\n' +
         'kubectl apply -f manifests/01-namespace-and-pod.yaml\n\n' +
-        '# 2. 建立 ConfigMap 與 Secret\n' +
+        '# 2. 建立 ConfigMap、Secret 與組態範例 Deployment\n' +
         'kubectl apply -f manifests/02-configmap-secret.yaml\n\n' +
-        '# 3. 部署 Deployment (RollingUpdate)\n' +
+        '# 3. 部署 Deployment (RollingUpdate) 與內部 Service\n' +
         'kubectl apply -f manifests/03-deployment-rolling-update.yaml\n\n' +
-        '# 4. 建立 ClusterIP Service\n' +
+        '# 4. 建立三種 Service（ClusterIP / NodePort / LoadBalancer）\n' +
         'kubectl apply -f manifests/04-services.yaml\n\n' +
-        '# 5. 設定 GatewayClass / Gateway / HTTPRoute\n' +
+        '# 5. 設定 GatewayClass / Gateway / HTTPRoute 與跨命名空間 ReferenceGrant\n' +
         'kubectl apply -f manifests/05-gateway-api.yaml\n\n' +
         '# 6. 啟用 HPA 自動水平擴縮\n' +
         'kubectl apply -f manifests/06-hpa.yaml\n\n' +

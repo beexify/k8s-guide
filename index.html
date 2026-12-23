@@ -280,7 +280,7 @@
         {
           id: 2,
           title: '步驟 2：注入設定檔與三大健康檢查 Probe（第 2 課）',
-          desc: '用 ConfigMap 與 Secret 將組態及密鑰注入容器，並配置 startupProbe、readinessProbe 與 livenessProbe 區分「摘除流量」與「重啟容器」。',
+          desc: '用 ConfigMap 與 Secret 將組態及密鑰注入容器，並設定 startupProbe、readinessProbe 與 livenessProbe 區分「摘除流量」與「重啟容器」。',
           href: './02-config-and-probes/index.html',
           manifest: 'manifests/02-configmap-secret.yaml',
           activeIds: ['node-config', 'node-pods'],
@@ -391,7 +391,7 @@
           num: '06',
           badge: '彈性與高可用',
           title: 'HPA 自動擴縮與故障自癒',
-          desc: '演示 CPU 達標自動擴展、冷卻視窗縮小，以及 OOM 崩潰原地重啟、CrashLoopBackOff、liveness 強制重啟與 Node 當機重建。',
+          desc: '演示 CPU 達標自動擴展、冷卻視窗縮小，以及 OOM 崩潰原地重啟、CrashLoopBackOff、livenessProbe 強制重啟與 Node 當機重建。',
           href: './06-hpa-and-self-healing/index.html',
           yaml: '06-hpa.yaml'
         },

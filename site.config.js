@@ -21,13 +21,13 @@ window.KA_SITE = {
     {
       id: '01',
       title: '第 1 課：叢集架構與第一個 Pod',
-      shortTitle: '01 叢集與Pod',
+      shortTitle: '01 叢集與 Pod',
       path: '01-cluster-and-pod/index.html'
     },
     {
       id: '02',
       title: '第 2 課：ConfigMap、Secret 與三大 Probe',
-      shortTitle: '02 設定與Probe',
+      shortTitle: '02 設定與 Probe',
       path: '02-config-and-probes/index.html'
     },
     {
@@ -51,7 +51,7 @@ window.KA_SITE = {
     {
       id: '06',
       title: '第 6 課：HPA 自動擴縮與故障重啟自癒',
-      shortTitle: '06 HPA與自癒',
+      shortTitle: '06 HPA 與自癒',
       path: '06-hpa-and-self-healing/index.html'
     },
     {

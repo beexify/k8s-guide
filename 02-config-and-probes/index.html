@@ -126,9 +126,9 @@
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 6px;">
             <button type="button" data-fault="healthy" class="btn btn-success fault-btn">✓ 恢復健康</button>
-            <button type="button" data-fault="slow" class="btn btn-warning fault-btn">⏳ 啟動緩慢 (Startup 保護)</button>
-            <button type="button" data-fault="dep_down" class="btn btn-warning fault-btn">⚠ 依賴中斷 (Readiness 摘除)</button>
-            <button type="button" data-fault="deadlock" class="btn btn-danger fault-btn">✕ 程式卡死 (Liveness 重啟)</button>
+            <button type="button" data-fault="slow" class="btn btn-warning fault-btn">⏳ 啟動緩慢（Startup 保護）</button>
+            <button type="button" data-fault="dep_down" class="btn btn-warning fault-btn">⚠ 依賴中斷（Readiness 摘除）</button>
+            <button type="button" data-fault="deadlock" class="btn btn-danger fault-btn">✕ 程式卡死（Liveness 重啟）</button>
           </div>
         </div>
 
@@ -225,7 +225,7 @@
       var elBtnSecret = document.getElementById('btn-toggle-secret');
 
       function renderInjection() {
-        elInjLabel.textContent = injMode === 'env' ? '方式：envFrom (環境變數)' : '方式：volumeMounts (磁碟檔案)';
+        elInjLabel.textContent = injMode === 'env' ? '方式：envFrom（環境變數）' : '方式：volumeMounts（磁碟檔案）';
         elInjValue.innerHTML = injMode === 'env'
           ? '<code>容器行程環境變數 LOG_LEVEL = "' + podCfg + '"</code>'
           : '<code>掛載檔 /etc/config/LOG_LEVEL = "' + podCfg + '"</code>';
@@ -427,7 +427,7 @@
           elSvcEp.textContent = 'Endpoints: 0 Ready（偵測卡死中）';
           elPodBox.className = 'pod-card tint-terminating';
           elPodState.className = 'badge tint-error';
-          elPodState.textContent = 'Deadlock (無回應)';
+          elPodState.textContent = 'Deadlock（無回應）';
           elTrafficStat.textContent = '等待 livenessProbe 達失敗門檻……';
           elStartupB.className = 'badge tint-success'; elStartupB.textContent = '已通過';
           elReadinessB.className = 'badge tint-error'; elReadinessB.textContent = 'Timeout';
@@ -496,20 +496,31 @@
         '      containers:\n' +
         '        - name: web\n' +
         '          image: nginx:1.25-alpine\n' +
+        '          ports:\n' +
+        '            - name: http\n' +
+        '              containerPort: 80\n' +
         '          envFrom:\n' +
         '            - configMapRef:\n' +
         '                name: shop-app-config\n' +
         '            - secretRef:\n' +
         '                name: shop-app-secret\n' +
+        '          volumeMounts:\n' +
+        '            - name: config-volume\n' +
+        '              mountPath: /etc/config\n' +
+        '              readOnly: true\n' +
         '          startupProbe:\n' +
-        '            httpGet: { path: /, port: 80 }\n' +
+        '            httpGet: { path: /, port: http }\n' +
         '            failureThreshold: 12\n' +
         '          readinessProbe:\n' +
-        '            httpGet: { path: /, port: 80 }\n' +
+        '            httpGet: { path: /, port: http }\n' +
         '            failureThreshold: 3\n' +
         '          livenessProbe:\n' +
-        '            httpGet: { path: /, port: 80 }\n' +
-        '            failureThreshold: 3';
+        '            httpGet: { path: /, port: http }\n' +
+        '            failureThreshold: 3\n' +
+        '      volumes:\n' +
+        '        - name: config-volume\n' +
+        '          configMap:\n' +
+        '            name: shop-app-config';
 
       document.getElementById('yaml-lesson2').textContent = YAML_2;
       if (window.K8sSite) {

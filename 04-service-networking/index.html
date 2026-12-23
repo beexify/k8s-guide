@@ -44,7 +44,7 @@
         <span class="ka-eyebrow">Lesson 04 · manifests/04-services.yaml</span>
         <h1>第 4 課：Service 導流與負載平衡機制</h1>
         <p class="ka-lead">
-          Pod IP 是短暫且會隨時改變的。<code class="inline-code">Service</code> 透過 Label Selector 與 <code class="inline-code">EndpointSlice</code> 自動維護就緒清單，提供永不變動的 DNS 名稱與虛擬 IP。
+          Pod IP 是短暫且會隨時改變的。<code class="inline-code">Service</code> 透過 Label Selector 與 <code class="inline-code">EndpointSlice</code> 自動維護就緒清單，提供穩定的 DNS 名稱與虛擬 IP（Service 存活期間不隨 Pod 重建變動）。
         </p>
       </div>
     </section>
@@ -223,9 +223,9 @@
         },
         NodePort: {
           callerTitle: '外部用戶端 / 地端測試機',
-          callerSub: '連線至任一節點 http://<Node-IP>:30080',
+          callerSub: '連線至任一節點 http://<NodeIP>:30080',
           hopTitle: 'Worker Node :30080 → Service kube-proxy 跨節點轉發',
-          hopSub: '即使連到 Node-1，kube-proxy 仍可跨節點轉送到 Node-2 / Node-3 的 Pod',
+          hopSub: '即使連到 worker-node-1，kube-proxy 仍可跨節點轉送到 worker-node-2 / worker-node-3 的 Pod',
           explain: 'NodePort 會在「每台」Worker Node 上開啟 30000–32767 之間的固定埠號，通常用於測試或作為 LoadBalancer 的底層轉發埠。',
           color: 'var(--warning)'
         },

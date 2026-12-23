@@ -39,6 +39,24 @@
       border-color: var(--error);
       background-color: color-mix(in srgb, var(--error) 10%, var(--surface));
     }
+
+    .gw-grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .gw-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 900px) {
+      .gw-grid-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
   </style>
 </head>
 <body data-ka-base=".." data-ka-page="05">
@@ -105,7 +123,7 @@
               <div class="grid-2" style="width: 100%; max-width: 780px;">
                 <div id="arch-svc-same" class="pod-card tint-v1" style="background-color: var(--surface);">
                   <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <strong style="font-size: 13px;">Service (同 Namespace: <code>demo-shop</code>)</strong>
+                    <strong style="font-size: 13px;">Service（同 Namespace：<code>demo-shop</code>）</strong>
                     <span class="badge tint-success">直接允許</span>
                   </div>
                   <div class="muted-xs" style="margin-top: 4px;"><code>shop-web-clusterip</code> / <code>shop-api-v1</code> / <code>shop-api-v2</code> → Pods</div>
@@ -113,10 +131,10 @@
 
                 <div id="arch-svc-cross" class="pod-card tint-creating" style="background-color: var(--surface);">
                   <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <strong style="font-size: 13px;">Service (跨 Namespace: <code>demo-payments</code>)</strong>
+                    <strong style="font-size: 13px;">Service（跨 Namespace：<code>demo-payments</code>）</strong>
                     <span class="badge tint-warning">需 ReferenceGrant</span>
                   </div>
-                  <div class="muted-xs" style="margin-top: 4px;">預設禁止跨空間導流，必須在目標 Namespace 建立 <code>ReferenceGrant</code> 明確授權。</div>
+                  <div class="muted-xs" style="margin-top: 4px;">預設禁止跨命名空間導流，必須在目標 Namespace 建立 <code>ReferenceGrant</code> 明確授權。</div>
                 </div>
               </div>
             </div>
@@ -136,9 +154,9 @@
             <div class="surface-inset" style="padding: 12px; display: flex; flex-direction: column; gap: 6px;">
               <label for="l7-path" style="font-size: 12px; font-weight: 600;">2. 選擇 URL Path</label>
               <select id="l7-path" class="btn" style="font-weight: 500;">
-                <option value="/">/ （首頁）</option>
-                <option value="/api/orders">/api/orders （訂單 API）</option>
-                <option value="/api/payments">/api/payments （跨空間金流 API）</option>
+                <option value="/">/（首頁）</option>
+                <option value="/api/orders">/api/orders（訂單 API）</option>
+                <option value="/api/payments">/api/payments（跨命名空間金流 API）</option>
               </select>
             </div>
             <div class="surface-inset" style="padding: 12px; display: flex; flex-direction: column; gap: 6px;">
@@ -163,36 +181,45 @@
                 <div id="l7-req-preview" class="muted-xs" style="margin-top: 2px;">GET https://shop.example.com/</div>
               </div>
 
-              <div class="grid-3" style="width: 100%;">
+              <div class="gw-grid-4" style="width: 100%;">
+                <div id="rule-payments" class="gw-rule-card">
+                  <strong style="font-size: 12px;">Rule 1：跨命名空間金流</strong>
+                  <div class="muted-xs" style="margin-top: 4px;"><code>PathPrefix: /api/payments</code>（最長路徑優先）</div>
+                  <div class="muted-xs">→ <code>payments-svc</code>（<code>demo-payments</code>）</div>
+                </div>
                 <div id="rule-canary" class="gw-rule-card">
-                  <strong style="font-size: 12px;">Rule 1：Header Canary</strong>
-                  <div class="muted-xs" style="margin-top: 4px;"><code>Path: /api</code> + <code>X-Env: canary</code></div>
-                  <div class="muted-xs">→ <code>shop-api-v2</code> (Pod v2)</div>
+                  <strong style="font-size: 12px;">Rule 2：Header Canary</strong>
+                  <div class="muted-xs" style="margin-top: 4px;"><code>PathPrefix: /api</code> + <code>X-Env: canary</code></div>
+                  <div class="muted-xs">→ <code>shop-api-v2</code>（100%）</div>
                 </div>
                 <div id="rule-api" class="gw-rule-card">
-                  <strong style="font-size: 12px;">Rule 2：API 前綴</strong>
-                  <div class="muted-xs" style="margin-top: 4px;"><code>PathPrefix: /api</code>（<code>/api/payments</code> 跨命名空間）</div>
-                  <div class="muted-xs">→ <code>shop-api-v1</code> 或 <code>payments-svc</code></div>
+                  <strong style="font-size: 12px;">Rule 3：API 權重分流</strong>
+                  <div class="muted-xs" style="margin-top: 4px;"><code>PathPrefix: /api</code></div>
+                  <div class="muted-xs">→ <code>shop-api-v1</code>（80%）/ <code>v2</code>（20%）</div>
                 </div>
                 <div id="rule-web" class="gw-rule-card">
-                  <strong style="font-size: 12px;">Rule 3：預設前端</strong>
+                  <strong style="font-size: 12px;">Rule 4：預設前端</strong>
                   <div class="muted-xs" style="margin-top: 4px;"><code>PathPrefix: /</code></div>
                   <div class="muted-xs">→ <code>shop-web-clusterip</code></div>
                 </div>
               </div>
 
-              <div class="grid-3" style="width: 100%;">
-                <div id="svc-dest-web" class="pod-card tint-v1" style="background-color: var(--surface);">
-                  <code style="font-weight: 700; font-size: 12px;">shop-web-clusterip</code>
-                  <div class="muted-xs">前端網頁 Pods</div>
+              <div class="gw-grid-4" style="width: 100%;">
+                <div id="svc-dest-payments" class="pod-card tint-creating" style="background-color: var(--surface);">
+                  <code style="font-weight: 700; font-size: 12px;">payments-svc</code>
+                  <div class="muted-xs">跨命名空間金流 Pods（<code>demo-payments</code>）</div>
+                </div>
+                <div id="svc-dest-v2" class="pod-card tint-v2" style="background-color: var(--surface);">
+                  <code style="font-weight: 700; font-size: 12px;">shop-api-v2</code>
+                  <div class="muted-xs">新版 Canary API Pods</div>
                 </div>
                 <div id="svc-dest-v1" class="pod-card tint-v1" style="background-color: var(--surface);">
                   <code style="font-weight: 700; font-size: 12px;">shop-api-v1</code>
-                  <div class="muted-xs">穩定版 API Pods</div>
+                  <div class="muted-xs">穩定版 API Pods（預設 80% 主流量）</div>
                 </div>
-                <div id="svc-dest-v2" class="pod-card tint-v2" style="background-color: var(--surface);">
-                  <code style="font-weight: 700; font-size: 12px;">shop-api-v2 / payments-svc</code>
-                  <div class="muted-xs">新版 Canary / 跨空間 Pods</div>
+                <div id="svc-dest-web" class="pod-card tint-v1" style="background-color: var(--surface);">
+                  <code style="font-weight: 700; font-size: 12px;">shop-web-clusterip</code>
+                  <div class="muted-xs">前端網頁 Pods</div>
                 </div>
               </div>
             </div>
@@ -204,9 +231,9 @@
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
             <span class="muted-xs" style="font-weight: 600;">快速切流比例：</span>
             <button type="button" data-cweight="0" class="btn canary-preset">100% v1 / 0% v2</button>
-            <button type="button" data-cweight="10" class="btn canary-preset">90% v1 / 10% v2 (初步金絲雀)</button>
+            <button type="button" data-cweight="10" class="btn canary-preset">90% v1 / 10% v2（初步金絲雀）</button>
             <button type="button" data-cweight="50" class="btn canary-preset">50% v1 / 50% v2</button>
-            <button type="button" data-cweight="100" class="btn canary-preset">0% v1 / 100% v2 (全面上線)</button>
+            <button type="button" data-cweight="100" class="btn canary-preset">0% v1 / 100% v2（全面上線）</button>
           </div>
 
           <div class="surface-inset" style="padding: 12px; display: flex; flex-direction: column; gap: 6px;">
@@ -221,7 +248,7 @@
             <svg id="canary-svg" class="traffic-overlay" aria-hidden="true"></svg>
             <div class="stage-layer gw-flow-col">
               <div id="canary-gw-box" class="surface-card" style="padding: 10px 16px; text-align: center; max-width: 340px; width: 100%;">
-                <strong style="font-size: 13px;">HTTPRoute (<code>backendRefs</code> 加權分流)</strong>
+                <strong style="font-size: 13px;">HTTPRoute（<code>backendRefs</code> 加權分流）</strong>
                 <div class="muted-xs" style="margin-top: 2px;">即時依權重分配請求至不同版本 Service</div>
               </div>
 
@@ -258,7 +285,7 @@
             <thead>
               <tr>
                 <th>比較項目</th>
-                <th style="color: var(--primary);">Gateway API (推薦標準)</th>
+                <th style="color: var(--primary);">Gateway API（推薦標準）</th>
                 <th>傳統 Ingress</th>
               </tr>
             </thead>
@@ -389,7 +416,7 @@
         var header = document.getElementById('l7-header').value;
         document.getElementById('l7-req-preview').textContent = 'GET https://' + host + path + (header === 'canary' ? ' [X-Env: canary]' : '');
 
-        ['rule-canary', 'rule-api', 'rule-web'].forEach(function (id) {
+        ['rule-payments', 'rule-canary', 'rule-api', 'rule-web'].forEach(function (id) {
           document.getElementById(id).classList.remove('matched', 'rejected');
         });
 
@@ -402,7 +429,7 @@
         if (host !== 'shop.example.com') {
           badge.className = 'badge tint-error';
           badge.textContent = 'HTTP 404 Not Found（Hostname 未匹配任何 HTTPRoute）';
-          ['rule-canary', 'rule-api', 'rule-web'].forEach(function (id) {
+          ['rule-payments', 'rule-canary', 'rule-api', 'rule-web'].forEach(function (id) {
             document.getElementById(id).classList.add('rejected');
           });
           return;
@@ -411,22 +438,25 @@
         var ruleId = 'rule-web';
         var destId = 'svc-dest-web';
         var color = 'var(--v1)';
-        var msg = 'HTTP 200 OK → 命中 Rule 3，導向 shop-web-clusterip';
+        var msg = 'HTTP 200 OK → 命中 Rule 4（預設路徑 /），導向 shop-web-clusterip';
 
-        if (path.indexOf('/api') === 0) {
-          if (header === 'canary') {
-            ruleId = 'rule-canary';
-            destId = 'svc-dest-v2';
-            color = 'var(--v2)';
-            msg = 'HTTP 200 OK → 命中 Rule 1 (X-Env: canary)，導向新版 shop-api-v2！';
-          } else {
-            ruleId = 'rule-api';
-            destId = path === '/api/payments' ? 'svc-dest-v2' : 'svc-dest-v1';
-            color = path === '/api/payments' ? 'var(--v2)' : 'var(--v1)';
-            msg = path === '/api/payments'
-              ? 'HTTP 200 OK → 命中 Rule 2，經 ReferenceGrant 跨命名空間導向金流服務'
-              : 'HTTP 200 OK → 命中 Rule 2，導向穩定版 shop-api-v1';
-          }
+        if (path === '/api/payments') {
+          ruleId = 'rule-payments';
+          destId = 'svc-dest-payments';
+          color = 'var(--warning)';
+          msg = header === 'canary'
+            ? 'HTTP 200 OK → 命中 Rule 1（最長路徑 /api/payments 優先於 /api + Header），經 ReferenceGrant 跨命名空間導向 payments-svc'
+            : 'HTTP 200 OK → 命中 Rule 1，經 ReferenceGrant 跨命名空間導向 payments-svc';
+        } else if (path.indexOf('/api') === 0 && header === 'canary') {
+          ruleId = 'rule-canary';
+          destId = 'svc-dest-v2';
+          color = 'var(--v2)';
+          msg = 'HTTP 200 OK → 命中 Rule 2（PathPrefix: /api + X-Env: canary），100% 導向新版 shop-api-v2！';
+        } else if (path.indexOf('/api') === 0) {
+          ruleId = 'rule-api';
+          destId = 'svc-dest-v1';
+          color = 'var(--v1)';
+          msg = 'HTTP 200 OK → 命中 Rule 3（80% v1 / 20% v2 權重分流），導向穩定版 shop-api-v1（權重實驗見分頁 3）';
         }
 
         document.getElementById(ruleId).classList.add('matched');
@@ -475,6 +505,7 @@
           'spec:\n' +
           '  parentRefs:\n' +
           '    - name: shop-gateway\n' +
+          '  hostnames: ["shop.example.com"]\n' +
           '  rules:\n' +
           '    - matches:\n' +
           '        - path: { type: PathPrefix, value: /api }\n' +
@@ -621,14 +652,14 @@
         '  hostnames: ["shop.example.com"]\n' +
         '  rules:\n' +
         '    - matches:\n' +
+        '        - path: { type: PathPrefix, value: /api/payments }\n' +
+        '      backendRefs:\n' +
+        '        - { name: payments-svc, namespace: demo-payments, port: 80 }\n' +
+        '    - matches:\n' +
         '        - path: { type: PathPrefix, value: /api }\n' +
         '          headers: [{ name: X-Env, value: canary }]\n' +
         '      backendRefs:\n' +
         '        - { name: shop-api-v2, port: 80, weight: 100 }\n' +
-        '    - matches:\n' +
-        '        - path: { type: PathPrefix, value: /api/payments }\n' +
-        '      backendRefs:\n' +
-        '        - { name: payments-svc, namespace: demo-payments, port: 80 }\n' +
         '    - matches:\n' +
         '        - path: { type: PathPrefix, value: /api }\n' +
         '      backendRefs:\n' +

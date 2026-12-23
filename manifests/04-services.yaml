@@ -5,7 +5,7 @@
 #   展示三種常見 Service 類型如何透過 Label Selector 對應 Pod 並更新 EndpointSlice。
 #
 # 常用指令：
-#   kubectl apply -f 04-services.yaml
+#   kubectl apply -f manifests/04-services.yaml
 #   kubectl get svc,endpointslices -n demo-shop
 # ==============================================================================
 

@@ -9,7 +9,7 @@
 #
 # 前置條件：叢集需已安裝 metrics-server，且目標 Pod 必須設定 resources.requests.cpu
 # 常用指令：
-#   kubectl apply -f 06-hpa.yaml
+#   kubectl apply -f manifests/06-hpa.yaml
 #   kubectl get hpa -n demo-shop -w
 # ==============================================================================
 
