@@ -1,10 +1,10 @@
 # ==============================================================================
-# 第 6 課範例：HorizontalPodAutoscaler (autoscaling/v2) 自動水平擴縮
+# 第 6 課範例：HorizontalPodAutoscaler（autoscaling/v2）自動水平擴縮
 # ==============================================================================
 # 說明：
 #   依 Pod 平均 CPU 使用率自動調整 Deployment 的副本數：
-#   - 擴展 (Scale Out)：當平均 CPU > 60% 時快速增加副本（最多 8 個）
-#   - 縮小 (Scale In)：當平均 CPU < 60% 時等待冷卻視窗 (stabilizationWindowSeconds: 60)
+#   - 擴展（Scale Out）：當平均 CPU > 60% 時快速增加副本（最多 8 個）
+#   - 縮小（Scale In）：當平均 CPU < 60% 時等待冷卻視窗（stabilizationWindowSeconds: 60）
 #     確認負載穩定下降後，再逐步回收多餘副本（最少保留 2 個），避免頻繁震盪。
 #
 # 前置條件：叢集需已安裝 metrics-server，且目標 Pod 必須設定 resources.requests.cpu

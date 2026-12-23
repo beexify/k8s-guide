@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>第 6 課：HPA 自動水平擴縮與故障自動重啟／自癒演示</title>
-  <meta name="description" content="互動模擬 Kubernetes HorizontalPodAutoscaler (HPA) 條件觸發擴展 (Scale Out) 與冷卻縮小 (Scale In)，並實測容器崩潰原地重啟、CrashLoopBackOff、livenessProbe 強制重啟與節點離線跨節點補建。" />
+  <meta name="description" content="互動模擬 Kubernetes HorizontalPodAutoscaler（HPA）條件觸發擴展（Scale Out）與冷卻縮小（Scale In），並實測容器崩潰原地重啟、CrashLoopBackOff、livenessProbe 強制重啟與節點離線跨節點補建。" />
   <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -85,7 +85,7 @@
           <div class="sliders-grid">
             <div class="surface-inset" style="padding: 12px; display: flex; flex-direction: column; gap: 6px;">
               <div style="display: flex; justify-content: space-between; font-size: 12px;">
-                <label for="hpa-load" style="font-weight: 600;">目前總流量負載 (Total CPU m)</label>
+                <label for="hpa-load" style="font-weight: 600;">目前總流量負載（Total CPU m）</label>
                 <code id="hpa-load-val" style="font-weight: 700; color: var(--primary);">120m</code>
               </div>
               <input id="hpa-load" type="range" min="100" max="660" step="20" value="120" />
@@ -94,7 +94,7 @@
 
             <div class="surface-inset" style="padding: 12px; display: flex; flex-direction: column; gap: 6px;">
               <div style="display: flex; justify-content: space-between; font-size: 12px;">
-                <label for="hpa-target" style="font-weight: 600;">目標平均 CPU 使用率 (targetCPU)</label>
+                <label for="hpa-target" style="font-weight: 600;">目標平均 CPU 使用率（targetCPU）</label>
                 <code id="hpa-target-val" style="font-weight: 700; color: var(--primary);">60%</code>
               </div>
               <input id="hpa-target" type="range" min="40" max="80" step="5" value="60" />
@@ -103,14 +103,14 @@
 
             <div class="surface-inset" style="padding: 12px; display: flex; flex-direction: column; gap: 6px;">
               <div style="display: flex; justify-content: space-between; font-size: 12px;">
-                <label for="hpa-min" style="font-weight: 600;">副本範圍 (min / maxReplicas)</label>
-                <code id="hpa-minmax-val" style="font-weight: 700; color: var(--primary);">2 ~ 8</code>
+                <label for="hpa-min" style="font-weight: 600;">副本範圍（min / maxReplicas）</label>
+                <code id="hpa-minmax-val" style="font-weight: 700; color: var(--primary);">2–8</code>
               </div>
               <div style="display: flex; gap: 8px; align-items: center;">
                 <input id="hpa-min" type="range" min="1" max="3" step="1" value="2" aria-label="minReplicas" />
                 <input id="hpa-max" type="range" min="4" max="8" step="1" value="8" aria-label="maxReplicas" />
               </div>
-              <span class="muted-xs">左：minReplicas (1–3) / 右：maxReplicas (4–8)</span>
+              <span class="muted-xs">左：minReplicas（1–3）/ 右：maxReplicas（4–8）</span>
             </div>
           </div>
 
@@ -129,11 +129,11 @@
                 <code id="hpa-avg-cpu" style="font-weight: 700;">60%</code>
               </div>
               <div class="surface-card" style="padding: 8px 12px; display: flex; justify-content: space-between; font-size: 12px;">
-                <span class="muted-xs">運行中副本 (Ready / Total)</span>
+                <span class="muted-xs">運行中副本（Ready / Total）</span>
                 <code id="hpa-rep-count" style="font-weight: 700;">2 / 2</code>
               </div>
               <div class="surface-card" style="padding: 8px 12px; display: flex; justify-content: space-between; font-size: 12px;">
-                <span class="muted-xs">縮小冷卻視窗 (Stabilization)</span>
+                <span class="muted-xs">縮小冷卻視窗（Stabilization）</span>
                 <code id="hpa-cooldown-txt" style="font-weight: 700;">無倒數</code>
               </div>
             </div>
@@ -168,8 +168,8 @@
         <div id="panel-heal" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
           <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;">
             <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-              <button id="btn-fault-oom" type="button" class="btn btn-danger">💥 模擬容器崩潰 (OOMKilled)</button>
-              <button id="btn-fault-crashloop" type="button" class="btn btn-danger">🔁 連續崩潰 (CrashLoopBackOff)</button>
+              <button id="btn-fault-oom" type="button" class="btn btn-danger">💥 模擬容器崩潰（OOMKilled）</button>
+              <button id="btn-fault-crashloop" type="button" class="btn btn-danger">🔁 連續崩潰（CrashLoopBackOff）</button>
               <button id="btn-fault-deadlock" type="button" class="btn btn-warning">🧊 模擬程式卡死（livenessProbe 重啟）</button>
               <button id="btn-fault-delpod" type="button" class="btn btn-warning">🗑 刪除 Pod（ReplicaSet 補建）</button>
               <button id="btn-fault-node" type="button" class="btn btn-danger">🔌 讓 worker-node-2 離線</button>
@@ -182,7 +182,7 @@
 
             <div class="stage-layer" style="display: flex; flex-direction: column; align-items: center; gap: 24px;">
               <div id="heal-svc-box" class="surface-card" style="padding: 10px 16px; text-align: center; max-width: 340px; width: 100%;">
-                <strong style="font-size: 13px;">Kubernetes Service (<code>demo-web-app-svc</code>)</strong>
+                <strong style="font-size: 13px;">Kubernetes Service（<code>demo-web-app-svc</code>）</strong>
                 <div id="heal-svc-ep" class="muted-xs" style="margin-top: 2px;">Active Endpoints: 3 Ready</div>
               </div>
 
@@ -191,7 +191,7 @@
           </div>
 
           <div class="surface-inset" style="padding: 12px; display: flex; flex-direction: column; gap: 6px;">
-            <strong style="font-size: 12px;">叢集事件紀錄 (kubectl get events)</strong>
+            <strong style="font-size: 12px;">叢集事件紀錄（kubectl get events）</strong>
             <div id="heal-event-log" class="event-log" aria-live="polite" style="padding: 4px 0;"></div>
           </div>
         </div>
@@ -212,8 +212,8 @@
             </thead>
             <tbody>
               <tr>
-                <td>容器內行程崩潰 (OOM / Exit)</td>
-                <td>該節點的 <code>kubelet</code> (<code>restartPolicy: Always</code>)</td>
+                <td>容器內行程崩潰（OOM / Exit）</td>
+                <td>該節點的 <code>kubelet</code>（<code>restartPolicy: Always</code>）</td>
                 <td>不變（原地重啟容器，<code>RESTARTS +1</code>）</td>
                 <td>單一 Pod 短暫摘除，其餘副本繼續服務</td>
               </tr>
@@ -221,7 +221,7 @@
                 <td>程式卡死（Deadlock）</td>
                 <td><code>livenessProbe</code> 偵測後交由 <code>kubelet</code> 重啟</td>
                 <td>不變（原地重啟容器，<code>RESTARTS +1</code>）</td>
-                <td><code>readinessProbe</code> 先摘除流量再重啟，無感修復</td>
+                <td><code>readinessProbe</code> 先摘除流量再重啟，其餘副本持續服務</td>
               </tr>
               <tr>
                 <td>Pod 被刪除或整台 Node 當機</td>
@@ -325,12 +325,16 @@
           for (var a = 0; a < add; a++) {
             hpa.pods.push({ id: 'web-' + (hpa.nextPodId++), status: 'creating' });
           }
-          statusText = 'CPU ' + avg + '% > ' + hpa.targetCpuPct + '% → 觸發擴展 (Scale Out +' + add + ')';
+          statusText = avg > hpa.targetCpuPct
+            ? ('CPU ' + avg + '% > ' + hpa.targetCpuPct + '% → 觸發擴展（Scale Out +' + add + '）')
+            : ('低於 minReplicas 下限 → 補足副本（Scale Out +' + add + '）');
           statusClass = 'tint-warning';
         } else if (desired < current) {
           if (hpa.cooldownTicks < 3) {
             hpa.cooldownTicks++;
-            statusText = '低於目標 (' + avg + '% < ' + hpa.targetCpuPct + '%) → 縮小冷卻視窗倒數 (' + hpa.cooldownTicks + '/3)';
+            statusText = avg < hpa.targetCpuPct
+              ? ('低於目標（' + avg + '% < ' + hpa.targetCpuPct + '%）→ 縮小冷卻視窗倒數（' + hpa.cooldownTicks + '/3）')
+              : ('超過 maxReplicas 上限 → 縮小冷卻視窗倒數（' + hpa.cooldownTicks + '/3）');
             statusClass = 'tint-primary';
           } else {
             // scaleDown policy 1 pod per period
@@ -401,10 +405,10 @@
 
         document.getElementById('hpa-load-val').textContent = hpa.loadM + 'm';
         document.getElementById('hpa-target-val').textContent = hpa.targetCpuPct + '%';
-        document.getElementById('hpa-minmax-val').textContent = hpa.minReplicas + ' ~ ' + hpa.maxReplicas;
+        document.getElementById('hpa-minmax-val').textContent = hpa.minReplicas + '–' + hpa.maxReplicas;
 
         document.getElementById('hpa-formula-text').textContent =
-          'desiredReplicas = ceil(' + readyCount + ' × (' + avg + '% / ' + hpa.targetCpuPct + '%)) = ' + desired + '（限制於 ' + hpa.minReplicas + '..' + hpa.maxReplicas + '）';
+          'desiredReplicas = ceil(' + readyCount + ' × (' + avg + '% / ' + hpa.targetCpuPct + '%)) = ' + desired + '（限制於 ' + hpa.minReplicas + '–' + hpa.maxReplicas + '）';
 
         var badge = document.getElementById('hpa-decision-badge');
         badge.className = 'badge ' + (hpa.lastStatusClass || 'tint-success');
@@ -637,7 +641,7 @@
                   '</div>'
                 );
               }).join('')
-            : '<div class="muted-xs" style="font-style:italic;padding:12px 0;text-align:center;">' + (isDown ? '節點離線' : '無 Pod (0)') + '</div>';
+            : '<div class="muted-xs" style="font-style:italic;padding:12px 0;text-align:center;">' + (isDown ? '節點離線' : '無 Pod（0）') + '</div>';
 
           return (
             '<div class="surface-card ' + (isDown ? 'node-down' : '') + '" style="padding:12px;display:flex;flex-direction:column;gap:10px;">' +
@@ -658,7 +662,7 @@
         if (!target) return;
         target.status = 'OOMKilled';
         target.note = '記憶體超限崩潰！kubelet 準備原地重啟';
-        logHeal(target.id + ' 發生 OOMKilled (Exit Code 137)，Service 立刻停止導流至此 Pod。', 'err');
+        logHeal(target.id + ' 發生 OOMKilled（Exit Code 137），Service 立刻停止導流至此 Pod。', 'err');
         renderHealCluster();
 
         healTimers.push(setTimeout(function () {
@@ -683,7 +687,7 @@
         target.status = 'Error (Exit 1)';
         target.restarts++;
         target.note = '啟動後立即閃退（第 1 次失敗）';
-        logHeal(target.id + ' 啟動失敗 (RESTARTS=' + target.restarts + ')，kubelet 立即重試……', 'err');
+        logHeal(target.id + ' 啟動失敗（RESTARTS=' + target.restarts + '），kubelet 立即重試……', 'err');
         renderHealCluster();
 
         healTimers.push(setTimeout(function () {
@@ -706,14 +710,14 @@
         var target = healPods[2] || healPods[0];
         target.status = 'Deadlock';
         target.note = 'livenessProbe 失敗 1/3（容器無回應）';
-        logHeal(target.id + ' 程式卡死，livenessProbe 逾時 (1/3)', 'warn');
+        logHeal(target.id + ' 程式卡死，livenessProbe 逾時（1/3）', 'warn');
         renderHealCluster();
 
         healTimers.push(setTimeout(function () {
           target.note = 'livenessProbe 失敗 3/3 → kubelet 強制重啟！';
           target.restarts++;
           target.status = 'ContainerCreating';
-          logHeal('livenessProbe 連敗 3 次，kubelet 強制殺掉並自動重啟 ' + target.id + ' (RESTARTS=' + target.restarts + ')', 'err');
+          logHeal('livenessProbe 連續失敗 3 次，kubelet 強制終止並自動重啟 ' + target.id + '（RESTARTS=' + target.restarts + '）', 'err');
           renderHealCluster();
         }, 1200));
 
@@ -738,7 +742,7 @@
           var newId = 'web-pod-' + (nextPodSuffix++);
           var newIp = '10.244.1.' + (15 + nextPodSuffix);
           healPods[0] = { id: newId, node: oldNode, ip: newIp, status: 'ContainerCreating', restarts: 0, note: 'ReplicaSet 自動補建的新 Pod' };
-          logHeal('ReplicaSet 補建全新 Pod ' + newId + ' (' + newIp + ')……', 'warn');
+          logHeal('ReplicaSet 補建全新 Pod ' + newId + '（' + newIp + '）……', 'warn');
           renderHealCluster();
         }, 1000));
 
@@ -756,24 +760,31 @@
           n2.status = 'NotReady';
           document.getElementById('btn-fault-node').textContent = '✓ 恢復 worker-node-2';
           var affected = healPods.filter(function (p) { return p.node === 'worker-node-2'; });
+          if (affected.length === 0) {
+            logHeal('worker-node-2 離線（NotReady）；該節點目前無運行中 Pod，其餘節點維持 ' + healPods.length + ' 副本不中斷！', 'warn');
+            renderHealCluster();
+            return;
+          }
           affected.forEach(function (p) {
             p.status = 'NodeLost';
             p.note = '所在節點失聯，Service 摘除流量';
           });
-          logHeal('worker-node-2 離線 (NotReady)！Node Controller 標記異常，ReplicaSet 準備在其他健康節點補建。', 'err');
+          logHeal('worker-node-2 離線（NotReady）！Node Controller 標記異常，ReplicaSet 準備在其他健康節點補建。', 'err');
           renderHealCluster();
 
           healTimers.push(setTimeout(function () {
             healPods = healPods.filter(function (p) { return p.node !== 'worker-node-2'; });
-            var newId = 'web-pod-' + (nextPodSuffix++);
-            healPods.push({ id: newId, node: 'worker-node-1', ip: '10.244.1.' + (20 + nextPodSuffix), status: 'Ready', restarts: 0, note: '跨節點自動補建至 worker-node-1' });
-            logHeal('Scheduler 將替補 Pod ' + newId + ' 排程到健康的 worker-node-1，維持 3 副本不中斷！', 'ok');
+            for (var r = 0; r < affected.length; r++) {
+              var newId = 'web-pod-' + (nextPodSuffix++);
+              healPods.push({ id: newId, node: 'worker-node-1', ip: '10.244.1.' + (20 + nextPodSuffix), status: 'Ready', restarts: 0, note: '跨節點自動補建至 worker-node-1' });
+              logHeal('Scheduler 將替補 Pod ' + newId + ' 排程到健康的 worker-node-1，維持 ' + healPods.length + ' 副本不中斷！', 'ok');
+            }
             renderHealCluster();
           }, 1500));
         } else {
           n2.status = 'Ready';
           document.getElementById('btn-fault-node').textContent = '🔌 讓 worker-node-2 離線';
-          logHeal('worker-node-2 已重新上線 (Ready)，未來新 Pod 可再次排程至此節點。', 'ok');
+          logHeal('worker-node-2 已重新上線（Ready），未來新 Pod 可再次排程至此節點。', 'ok');
           renderHealCluster();
         }
       });

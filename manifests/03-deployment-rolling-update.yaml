@@ -4,7 +4,7 @@
 # 說明：
 #   RollingUpdate 是 Kubernetes Deployment 的預設更新策略。
 #   更新時會逐步建立新版 ReplicaSet 的 Pod，並等待新 Pod 通過 readinessProbe 後，
-#   才逐步刪除舊版 ReplicaSet 的 Pod，藉此達成零中斷 (Zero-Downtime) 部署。
+#   才逐步刪除舊版 ReplicaSet 的 Pod，藉此達成零中斷（Zero-Downtime）部署。
 #
 # 常用操作指令：
 #   1. 套用此範例檔案：
@@ -60,7 +60,7 @@ spec:
         # template 內的標籤可記錄版本，每次更改 template 都會產生新的 ReplicaSet
         version: v1
     spec:
-      # Pod 收到終止訊號 (SIGTERM) 後的最大寬限等待時間（秒）
+      # Pod 收到終止訊號（SIGTERM）後的最大寬限等待時間（秒）
       terminationGracePeriodSeconds: 30
       containers:
         - name: web
@@ -90,7 +90,7 @@ spec:
             periodSeconds: 5
             failureThreshold: 3
 
-          # livenessProbe 用於偵測容器是否死結 (Deadlock) 或無回應，失敗時由 kubelet 重啟容器
+          # livenessProbe 用於偵測容器是否死結（Deadlock）或無回應，失敗時由 kubelet 重啟容器
           livenessProbe:
             httpGet:
               path: /
@@ -98,7 +98,7 @@ spec:
             initialDelaySeconds: 15
             periodSeconds: 10
 
-          # 優雅下線：在送出 SIGTERM 前先暫停 5 秒，等待 kube-proxy / Ingress 移除 Endpoint，
+          # 平順終止（Graceful Shutdown）：在送出 SIGTERM 前先暫停 5 秒，等待 kube-proxy / Gateway 移除 Endpoint，
           # 避免正在處理中的連線或剛轉入的請求遇到 502/504 錯誤
           lifecycle:
             preStop:

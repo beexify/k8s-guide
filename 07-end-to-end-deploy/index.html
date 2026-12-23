@@ -111,7 +111,7 @@
 
               <div id="lbox-svc" class="layer-box">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <strong style="font-size: 13px;">4. 內部導流：Service (ClusterIP)</strong>
+                  <strong style="font-size: 13px;">4. 內部導流：Service（ClusterIP）</strong>
                   <span id="tag-svc" class="badge" style="background-color: var(--secondary); color: var(--muted);">未建立</span>
                 </div>
                 <div class="muted-xs" style="margin-top: 4px;"><code>shop-web-clusterip</code> • 追蹤 Ready Pod IP</div>
@@ -129,7 +129,7 @@
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                   <div id="lbox-ns" class="layer-box">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                      <strong style="font-size: 12px;">1. Namespace (<code>demo-shop</code>)</strong>
+                      <strong style="font-size: 12px;">1. Namespace（<code>demo-shop</code>）</strong>
                       <span id="tag-ns" class="badge" style="background-color: var(--secondary); color: var(--muted);">未建立</span>
                     </div>
                   </div>
@@ -141,7 +141,7 @@
                   </div>
                   <div id="lbox-hpa" class="layer-box">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                      <strong style="font-size: 12px;">6. HPA（2~8 副本自動擴縮）</strong>
+                      <strong style="font-size: 12px;">6. HPA（2–8 副本自動擴縮）</strong>
                       <span id="tag-hpa" class="badge" style="background-color: var(--secondary); color: var(--muted);">未建立</span>
                     </div>
                   </div>
@@ -166,7 +166,7 @@
               <strong style="font-size: 12px;">Day-2 上線後實戰演練（部署完成後可現場測試）</strong>
               <div style="display: flex; flex-wrap: wrap; gap: 6px;">
                 <button id="btn-ops-rollout" type="button" class="btn">演練 v1 → v2 滾動更新</button>
-                <button id="btn-ops-hpa" type="button" class="btn">演練流量高峰觸發 HPA (+2 Pod)</button>
+                <button id="btn-ops-hpa" type="button" class="btn">演練流量高峰觸發 HPA（+2 Pod）</button>
                 <button id="btn-ops-heal" type="button" class="btn">演練 Pod 故障自動修復</button>
               </div>
             </div>
@@ -207,12 +207,12 @@
           title: '步驟 0：空白叢集',
           cmd: '$ kubectl get all -n demo-shop',
           out: 'No resources found in demo-shop namespace.',
-          explain: '叢集目前尚未建立任何業務資源，接下來依序建立命名空間（Namespace）、設定、運算副本、內部 Service、外部 Gateway 與自動擴縮規則。',
+          explain: '叢集目前尚未建立任何應用程式資源，接下來依序建立命名空間（Namespace）、設定、運算副本、內部 Service、外部 Gateway 與自動擴縮規則。',
           ns: false, cfg: false, deploy: false, svc: false, gw: false, hpa: false, traffic: false,
           podsHtml: '尚未建立 Deployment'
         },
         {
-          title: '步驟 1：建立 Namespace (demo-shop)',
+          title: '步驟 1：建立 Namespace（demo-shop）',
           cmd: '$ kubectl apply -f manifests/01-namespace-and-pod.yaml',
           out: 'namespace/demo-shop created\npod/demo-standalone-pod created',
           explain: '先建立專屬 Namespace（同時建立第 1 課示範用的獨立裸 Pod），避免服務與其他系統混雜並方便權限與資源管理。',
@@ -223,7 +223,7 @@
           title: '步驟 2：建立 ConfigMap 與 Secret',
           cmd: '$ kubectl apply -f manifests/02-configmap-secret.yaml',
           out: 'configmap/shop-app-config created\nsecret/shop-app-secret created\ndeployment.apps/demo-shop-config-app created',
-          explain: '先備妥環境設定與密鑰（此範例檔亦包含示範用的組態掛載 Deployment），待會正式 Deployment 啟動 Pod 時就能立即讀取。',
+          explain: '先備妥環境設定與機密資料（此範例檔內的示範 Deployment 會直接掛載讀取；實務上正式 Deployment 亦可透過 envFrom 或 volumeMounts 引用）。',
           ns: true, cfg: true, deploy: false, svc: false, gw: false, hpa: false, traffic: false,
           podsHtml: '設定就緒，等待 Deployment……'
         },
@@ -231,9 +231,9 @@
           title: '步驟 3：建立 Deployment 並啟動 4 個 v1 Pod',
           cmd: '$ kubectl apply -f manifests/03-deployment-rolling-update.yaml',
           out: 'deployment.apps/demo-web-app created\nservice/demo-web-app-svc created\n# 等待 Pod 通過 readinessProbe……\nNAME                           READY   STATUS\ndemo-web-app-v1-a8f2c          1/1     Running\ndemo-web-app-v1-b3d91          1/1     Running\ndemo-web-app-v1-c7e42          1/1     Running\ndemo-web-app-v1-d1a08          1/1     Running',
-          explain: 'Deployment 透過 ReplicaSet 在不同 Worker Node 上拉起 Pod，並驗證通過 readinessProbe 與 livenessProbe。',
+          explain: 'Deployment 透過 ReplicaSet 在不同 Worker Node 上啟動 Pod，並驗證通過 readinessProbe 與 livenessProbe。',
           ns: true, cfg: true, deploy: true, svc: false, gw: false, hpa: false, traffic: false,
-          podsHtml: '<span class="badge tint-primary">4× v1 Ready</span>（<code>10.244.1.8</code>, <code>10.244.2.9</code> 等）'
+          podsHtml: '<span class="badge tint-primary">4× v1 Ready</span>（<code>10.244.1.8</code>、<code>10.244.2.9</code> 等）'
         },
         {
           title: '步驟 4：建立 Service 彙整 Pod Endpoints',
@@ -428,7 +428,7 @@
         liveReplicas = 6;
         document.getElementById('e2e-term-title').textContent = 'Day-2 演練：流量高峰觸發 HPA 擴展';
         document.getElementById('e2e-term-cmd').textContent = '$ kubectl get hpa demo-web-app-hpa -n demo-shop';
-        document.getElementById('e2e-term-out').textContent = 'TARGETS: 92%/60% -> Scaling deployment/demo-web-app from 4 to 6\nService EndpointSlice 已自動更新為 6 個健康端點';
+        document.getElementById('e2e-term-out').textContent = 'TARGETS: 90%/60% -> Scaling deployment/demo-web-app from 4 to 6\nService EndpointSlice 已自動更新為 6 個健康端點';
         document.getElementById('tag-deploy').textContent = liveReplicas + ' Ready';
         document.getElementById('tag-svc').textContent = liveReplicas + ' Endpoints';
         document.getElementById('e2e-pods-preview').innerHTML = '<span class="badge tint-warning">' + liveReplicas + '× Pod Ready</span>（HPA 自動擴展分流中）';
@@ -446,9 +446,9 @@
       var ALL_CMDS =
         '# 1. 建立 Namespace 與範例裸 Pod\n' +
         'kubectl apply -f manifests/01-namespace-and-pod.yaml\n\n' +
-        '# 2. 建立 ConfigMap、Secret 與組態範例 Deployment\n' +
+        '# 2. 建立 ConfigMap、Secret 與設定範例 Deployment\n' +
         'kubectl apply -f manifests/02-configmap-secret.yaml\n\n' +
-        '# 3. 部署 Deployment (RollingUpdate) 與內部 Service\n' +
+        '# 3. 部署 Deployment（RollingUpdate）與內部 Service\n' +
         'kubectl apply -f manifests/03-deployment-rolling-update.yaml\n\n' +
         '# 4. 建立三種 Service（ClusterIP / NodePort / LoadBalancer）\n' +
         'kubectl apply -f manifests/04-services.yaml\n\n' +

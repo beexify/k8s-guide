@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>第 2 課：ConfigMap、Secret 與三大健康檢查 (Probes)</title>
+  <title>第 2 課：ConfigMap、Secret 與三大健康檢查（Probes）</title>
   <meta name="description" content="視覺化比較 ConfigMap 與 Secret 的環境變數及磁碟掛載熱更新差異，並提供互動式三大健康檢查（Startup / Readiness / Liveness Probe）故障模擬器。" />
   <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -61,7 +61,7 @@
         <div class="controls-row">
           <div>
             <h2>實驗 1：ConfigMap &amp; Secret 注入方式與熱更新行為</h2>
-            <p class="muted-xs" style="margin-top: 2px;">切換注入方式並修改設定值，觀察容器是否需要重啟才會吃到新設定。</p>
+            <p class="muted-xs" style="margin-top: 2px;">切換注入方式並修改設定值，觀察容器是否需要重啟才會套用新設定。</p>
           </div>
           <div class="tablist">
             <button id="inj-env" type="button" data-inj="env" class="btn btn-tab active">envFrom（環境變數）</button>
@@ -88,7 +88,7 @@
             </div>
             <div class="surface-card" style="padding: 10px; font-size: 12px;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <strong>Secret (<code>shop-app-secret</code>)</strong>
+                <strong>Secret（<code>shop-app-secret</code>）</strong>
                 <button id="btn-toggle-secret" type="button" class="btn" style="padding: 3px 8px;">顯示解碼明文</button>
               </div>
               <code id="secret-display" style="word-break: break-all;">DB_PASSWORD: c3VwZXItc2VjcmV0LWRlbW8tcGFzc3dvcmQ=</code>
@@ -98,7 +98,7 @@
           <div class="surface-inset" style="padding: 14px; display: flex; flex-direction: column; gap: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <strong>Pod 容器內部狀態</strong>
-              <span id="pod-inj-badge" class="badge tint-success">已同步 (info)</span>
+              <span id="pod-inj-badge" class="badge tint-success">已同步（info）</span>
             </div>
             <div id="pod-inj-card" class="pod-card tint-v1">
               <div style="display: flex; justify-content: space-between;">
@@ -168,14 +168,14 @@
               <strong style="font-size: 13px;">2. readinessProbe</strong>
               <span id="p-readiness-badge" class="badge tint-success">Success (200)</span>
             </div>
-            <p class="muted-xs" style="margin-top: 6px;">失敗只會將 Pod 移出 Service Endpoints（停止接客），<strong>不會重啟容器</strong>。</p>
+            <p class="muted-xs" style="margin-top: 6px;">失敗只會將 Pod 移出 Service Endpoints（停止接收流量），<strong>不會重啟容器</strong>。</p>
           </div>
           <div class="surface-inset" style="padding: 12px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <strong style="font-size: 13px;">3. livenessProbe</strong>
               <span id="p-liveness-badge" class="badge tint-success">Success (200)</span>
             </div>
-            <p class="muted-xs" style="margin-top: 6px;">連續失敗達 <code>failureThreshold: 3</code> 時，kubelet 立即殺掉並自動重啟容器。</p>
+            <p class="muted-xs" style="margin-top: 6px;">連續失敗達 <code>failureThreshold: 3</code> 時，kubelet 立即終止並自動重啟容器。</p>
           </div>
         </div>
 
@@ -232,11 +232,11 @@
 
         if (podCfg === desiredCfg) {
           elInjBadge.className = 'badge tint-success';
-          elInjBadge.textContent = '已同步 (' + podCfg + ')';
+          elInjBadge.textContent = '已同步（' + podCfg + '）';
           elBtnRestartCfg.classList.add('hidden');
           elInjExplain.textContent = injMode === 'env'
             ? '環境變數於容器啟動瞬間注入；若之後修改 ConfigMap，必須重建/重啟 Pod 才會取得新值。'
-            : '以 Volume 掛載時，kubelet 會定期將 ConfigMap 新內容同步更新至容器檔案內，支援程式熱重載 (Hot Reload)。';
+            : '以 Volume 掛載時，kubelet 會定期將 ConfigMap 新內容同步更新至容器檔案內，支援程式熱重載（Hot Reload）。';
         } else {
           elInjBadge.className = 'badge tint-warning';
           elInjBadge.textContent = '待重啟同步（現為 ' + podCfg + '，目標 ' + desiredCfg + '）';
@@ -390,7 +390,7 @@
           elPodState.className = 'badge tint-warning';
           elPodState.textContent = 'Starting (0/1 Ready)';
           elTrafficStat.textContent = '尚未開放流量（Startup 保護中）';
-          elStartupB.className = 'badge tint-warning'; elStartupB.textContent = '檢查中 (1/12)';
+          elStartupB.className = 'badge tint-warning'; elStartupB.textContent = '檢查中（1/12）';
           elReadinessB.className = 'badge tint-warning'; elReadinessB.textContent = '暫停執行';
           elLivenessB.className = 'badge tint-warning'; elLivenessB.textContent = '暫停執行';
           pushLog('容器冷啟動較慢，startupProbe 保護容器不被 livenessProbe 誤殺。', 'warn');
@@ -399,7 +399,7 @@
           probeTimer = setInterval(function () {
             probeTick++;
             if (probeTick < 3) {
-              elStartupB.textContent = '檢查中 (' + (probeTick + 1) + '/12)';
+              elStartupB.textContent = '檢查中（' + (probeTick + 1) + '/12）';
               pushLog('startupProbe 檢查中……（第 ' + (probeTick + 1) + ' 次）', 'warn');
             } else {
               clearProbeTimer();
@@ -445,7 +445,7 @@
               elPodState.textContent = 'Killing & Restarting...';
               restarts++;
               elRestarts.textContent = String(restarts);
-              pushLog('livenessProbe 連續失敗 3 次，kubelet 強制殺掉並自動重啟容器（RESTARTS=' + restarts + '）！', 'err');
+              pushLog('livenessProbe 連續失敗 3 次，kubelet 強制終止並自動重啟容器（RESTARTS=' + restarts + '）！', 'err');
             } else {
               clearProbeTimer();
               setProbeMode('healthy');

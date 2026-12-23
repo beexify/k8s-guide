@@ -1,5 +1,5 @@
 # ==============================================================================
-# 第 4 課範例：Kubernetes Service 類型比較 (ClusterIP / NodePort / LoadBalancer)
+# 第 4 課範例：Kubernetes Service 類型比較（ClusterIP / NodePort / LoadBalancer）
 # ==============================================================================
 # 說明：
 #   展示三種常見 Service 類型如何透過 Label Selector 對應 Pod 並更新 EndpointSlice。
@@ -17,7 +17,7 @@ metadata:
   labels:
     app: demo-web-app
 spec:
-  # 預設類型：僅供叢集內部 Pod 透過 ClusterIP 或 CoreDNS (shop-web-clusterip.demo-shop.svc.cluster.local) 呼叫
+  # 預設類型：僅供叢集內部 Pod 透過 ClusterIP 或 CoreDNS（shop-web-clusterip.demo-shop.svc.cluster.local）呼叫
   type: ClusterIP
   selector:
     app: demo-web-app
@@ -35,7 +35,7 @@ metadata:
   labels:
     app: demo-web-app
 spec:
-  # 在每台 Worker Node 上開啟固定埠號 (30000-32767)，外部流量可透過 <NodeIP>:30080 進入
+  # 在每台 Worker Node 上開啟固定埠號（30000–32767），外部流量可透過 <NodeIP>:30080 進入
   type: NodePort
   selector:
     app: demo-web-app

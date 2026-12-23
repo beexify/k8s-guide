@@ -467,7 +467,7 @@
               Recreate 重建更新
             </button>
             <button id="tab-compare" role="tab" aria-selected="false" data-mode="compare" class="btn btn-tab">
-              同步並排對比 (Side-by-Side)
+              同步並排對比（Side-by-Side）
             </button>
           </div>
 
@@ -498,17 +498,17 @@
               </button>
             </div>
           </div>
-          <span id="view-mode-desc" class="muted-xs">邏輯控制視角：依舊版 (v1) 與新版 (v2) ReplicaSet 分組，觀察 Deployment Controller 如何控制副本數擴縮。</span>
+          <span id="view-mode-desc" class="muted-xs">邏輯控制視角：依舊版（v1）與新版（v2）ReplicaSet 分組，觀察 Deployment Controller 如何控制副本數擴縮。</span>
         </div>
 
         <!-- Parameters & Presets -->
         <div style="display: flex; flex-direction: column; gap: 12px;">
           <div id="presets-row" class="presets-row">
             <span class="muted-xs" style="font-weight: 600;">快速參數情境：</span>
-            <button type="button" data-preset="4,1,1" class="btn preset-btn">平衡預設 (4 / Surge 1 / Unavail 1)</button>
-            <button type="button" data-preset="4,1,0" class="btn preset-btn">零容量下降 (4 / Surge 1 / Unavail 0)</button>
-            <button type="button" data-preset="4,0,1" class="btn preset-btn">零額外資源 (4 / Surge 0 / Unavail 1)</button>
-            <button type="button" data-preset="4,2,2" class="btn preset-btn">快速切換 (4 / Surge 2 / Unavail 2)</button>
+            <button type="button" data-preset="4,1,1" class="btn preset-btn">平衡預設（4 / Surge 1 / Unavail 1）</button>
+            <button type="button" data-preset="4,1,0" class="btn preset-btn">零容量下降（4 / Surge 1 / Unavail 0）</button>
+            <button type="button" data-preset="4,0,1" class="btn preset-btn">零額外資源（4 / Surge 0 / Unavail 1）</button>
+            <button type="button" data-preset="4,2,2" class="btn preset-btn">快速切換（4 / Surge 2 / Unavail 2）</button>
           </div>
 
           <div class="sliders-grid">
@@ -577,7 +577,7 @@
               <p>Controller 必須等待新版 Pod 通過 <code>readinessProbe</code> 後，才會認定該 Pod「可用」並繼續刪除舊 Pod。搭配 <code>lifecycle.preStop</code> 延遲關閉連線，可避免舊 Pod 在 Endpoints 尚未同步移除前收到新請求。</p>
             </div>
             <div style="padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);">
-              <strong style="color: var(--text);">適用情境：</strong>無狀態 Web 服務、REST / gRPC API、需高可用性 (SLA) 與支援新舊版短暫共存的微服務。
+              <strong style="color: var(--text);">適用情境：</strong>無狀態 Web 服務、REST / gRPC API、需高可用性（SLA）與支援新舊版短暫共存的微服務。
             </div>
           </article>
 
@@ -591,7 +591,7 @@
               Deployment Controller 會先將舊版 ReplicaSet（v1）的副本數直接縮減至 <code class="inline-code">0</code>，並等待所有舊版 Pod 完全終止（Terminated）且釋放資源後，才將新版 ReplicaSet（v2）擴展至目標 <code class="inline-code">replicas</code> 數量。
             </p>
             <div class="surface-inset" style="padding: 12px; font-size: 12px;">
-              <div style="font-weight: 600; margin-bottom: 6px;">為什麼必定發生服務中斷 (Downtime)？</div>
+              <div style="font-weight: 600; margin-bottom: 6px;">為什麼必定發生服務中斷（Downtime）？</div>
               <p style="color: var(--muted);">
                 從舊版 Pod 進入 <code>Terminating</code> 並從 Service Endpoints 移除開始，直到新版 Pod 建立完成並通過 <code>readinessProbe</code> 的這段空窗期內，叢集中沒有任何可用的 Endpoint，所有進入 Service 的流量都會遭遇連線失敗或 <strong style="color: var(--error);">503 Service Unavailable</strong>。
               </p>
@@ -601,7 +601,7 @@
               <p>新舊版本「絕對不會同時運行」，因此不需要擔心版本不相容或額外運算資源（尖峰 Pod 數不超過 <code>replicas</code>）。設定時不可填寫 <code>rollingUpdate</code> 區塊。</p>
             </div>
             <div style="padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);">
-              <strong style="color: var(--text);">適用情境：</strong>掛載 <code>ReadWriteOnce</code> (RWO) 磁碟鎖定的服務、破壞性資料庫 Schema 升級、單例背景排程器或開發測試環境。
+              <strong style="color: var(--text);">適用情境：</strong>掛載 <code>ReadWriteOnce</code>（RWO）磁碟鎖定的服務、破壞性資料庫 Schema 升級、單一執行個體（Singleton）背景排程器或開發測試環境。
             </div>
           </article>
         </div>
@@ -626,8 +626,8 @@
                 <td>先將所有舊 Pod 全數刪除完畢，才一次建立所有新 Pod</td>
               </tr>
               <tr>
-                <td>服務中斷 (Downtime)</td>
-                <td><strong style="color: var(--success);">無中斷</strong>（需正確設定 <code>readinessProbe</code>）</td>
+                <td>服務中斷（Downtime）</td>
+                <td><strong style="color: var(--success);">無中斷</strong>（需正確設定 <code>readinessProbe</code> 且維持最少可用副本 ≥ 1）</td>
                 <td><strong style="color: var(--error);">有明確中斷空窗</strong>（可用 Pod 數降為 0）</td>
               </tr>
               <tr>
@@ -653,7 +653,7 @@
               <tr>
                 <td>典型適用情境</td>
                 <td>正式環境線上服務、無狀態 Web/API、微服務</td>
-                <td>RWO 獨占儲存磁碟區、不相容資料格式遷移、單例作業</td>
+                <td>RWO 獨占儲存磁碟區、不相容資料格式遷移、Singleton 作業</td>
               </tr>
             </tbody>
           </table>
@@ -788,11 +788,12 @@
         }
         var nextNewIdx = 1;
         var steps = [];
+        var hadDowntime = false;
 
         steps.push({
           stepIndex: 0,
           title: '初始穩定狀態',
-          description: '叢集共有 ' + replicas + ' 個 v1 Pod 穩定運行中。觸發映像檔更新至 v2 (nginx:1.27-alpine)，Deployment Controller 依據 maxPods=' + maxPods + '（replicas+' + maxSurge + '）與 minAvailable=' + minAvailable + '（replicas-' + maxUnavailable + '）開始計算滾動更新批次。',
+          description: '叢集共有 ' + replicas + ' 個 v1 Pod 穩定運行中。觸發映像檔更新至 v2（nginx:1.27-alpine），Deployment Controller 依據 maxPods=' + maxPods + '（replicas+' + maxSurge + '）與 minAvailable=' + minAvailable + '（replicas-' + maxUnavailable + '）開始計算滾動更新批次。',
           oldPods: clonePods(oldPods),
           newPods: clonePods(newPods),
           metrics: computeMetrics(oldPods, newPods, replicas),
@@ -819,6 +820,7 @@
             }
 
             var afterM = computeMetrics(oldPods, newPods, replicas);
+            if (afterM.isDowntime) hadDowntime = true;
             var isDone = (oldPods.length === 0 && newPods.length === replicas && afterM.newReady === replicas);
 
             var parts = [];
@@ -829,7 +831,9 @@
               parts.push(removedCount + ' 個舊版 v1 Pod 完成 graceful shutdown 並已徹底刪除');
             }
             if (isDone) {
-              parts.push('所有副本皆已平滑升級至 v2，全程零服務中斷！');
+              parts.push(hadDowntime
+                ? '所有副本皆已升級至 v2（因 maxUnavailable ≥ replicas，更新期間曾出現服務中斷）'
+                : '所有副本皆已平滑升級至 v2，全程零服務中斷！');
             }
 
             steps.push({
@@ -869,6 +873,7 @@
             }
 
             var recM = computeMetrics(oldPods, newPods, replicas);
+            if (recM.isDowntime) hadDowntime = true;
             var descParts = [];
             if (canCreate > 0) {
               descParts.push('建立 ' + canCreate + ' 個新版 v2 Pod（目前總數 ' + recM.totalPods + ' <= 上限 ' + maxPods + '），等待 readinessProbe 檢查');
@@ -1359,11 +1364,11 @@
 
             '<div class="metrics-grid">' +
               '<div class="surface-card metric-pill">' +
-                '<span class="muted-xs">可用 Pod (Ready)</span>' +
+                '<span class="muted-xs">可用 Pod（Ready）</span>' +
                 '<code><strong>' + m.totalReady + ' / ' + state.replicas + '</strong>' + (strategyType === 'rolling' ? ' <span class="muted-xs">（下限 ' + step.minAvailable + '）</span>' : '') + '</code>' +
               '</div>' +
               '<div class="surface-card metric-pill">' +
-                '<span class="muted-xs">總計 Pod (Total)</span>' +
+                '<span class="muted-xs">總計 Pod（Total）</span>' +
                 '<code><strong>' + m.totalPods + '</strong>' + (strategyType === 'rolling' ? ' <span class="muted-xs">（上限 ' + step.maxPods + '）</span>' : ' <span class="muted-xs">（上限 ' + state.replicas + '）</span>') + '</code>' +
               '</div>' +
               '<div class="surface-card metric-pill">' +
@@ -1668,7 +1673,7 @@
         var fileName = state.yamlMode === 'rolling' ? 'manifests/03-deployment-rolling-update.yaml' : 'manifests/03-deployment-recreate.yaml';
         var cmds = [
           { label: '1. 套用 Deployment', cmd: 'kubectl apply -f ' + fileName },
-          { label: '2. 觸發版本更新 (v2)', cmd: 'kubectl set image deployment/' + deployName + ' -n demo-shop web=nginx:1.27-alpine' },
+          { label: '2. 觸發版本更新（v2）', cmd: 'kubectl set image deployment/' + deployName + ' -n demo-shop web=nginx:1.27-alpine' },
           { label: '3. 即時查看 Rollout 狀態', cmd: 'kubectl rollout status deployment/' + deployName + ' -n demo-shop' },
           { label: '4. 異常時一鍵退版', cmd: 'kubectl rollout undo deployment/' + deployName + ' -n demo-shop' }
         ];
@@ -1745,7 +1750,7 @@
           if (elViewModeDesc) {
             elViewModeDesc.textContent = state.viewMode === 'node'
               ? '實體排程視角：依 Worker Node 節點分組，觀察 kube-scheduler 分散排程與 maxSurge 期間的節點 CPU / Memory 資源變化（每 Pod 請求 100m / 128Mi）。'
-              : '邏輯控制視角：依舊版 (v1) 與新版 (v2) ReplicaSet 分組，觀察 Deployment Controller 如何控制副本數擴縮。';
+              : '邏輯控制視角：依舊版（v1）與新版（v2）ReplicaSet 分組，觀察 Deployment Controller 如何控制副本數擴縮。';
           }
           renderStageOnly();
         });

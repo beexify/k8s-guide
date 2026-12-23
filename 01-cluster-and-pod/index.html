@@ -103,7 +103,7 @@
               </div>
               <div id="cp-scheduler" class="comp-box">
                 <strong style="font-size: 13px;">4. kube-scheduler</strong>
-                <div class="muted-xs">檢查資源需求 (<code>100m / 128Mi</code>)，指派給最合適節點</div>
+                <div class="muted-xs">檢查資源需求（<code>100m / 128Mi</code>），指派給最合適節點</div>
               </div>
             </div>
 
@@ -116,7 +116,7 @@
 
               <div id="wn-node1" class="comp-box">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <strong style="font-size: 13px;"><code>worker-node-1</code> (kubelet + containerd)</strong>
+                  <strong style="font-size: 13px;"><code>worker-node-1</code>（kubelet + containerd）</strong>
                   <span id="wn-node1-badge" class="badge" style="background-color: var(--secondary); color: var(--muted);">待命中</span>
                 </div>
                 <div id="wn-pod-slot" style="margin-top: 10px;"></div>
@@ -127,7 +127,7 @@
                   <strong style="font-size: 13px;"><code>worker-node-2</code>（備用節點）</strong>
                   <span class="badge" style="background-color: var(--secondary); color: var(--muted);">負載較高</span>
                 </div>
-                <div class="muted-xs" style="margin-top: 6px;">目前運行其他背景工作負載，未中選本次排程</div>
+                <div class="muted-xs" style="margin-top: 6px;">目前運行其他背景工作負載，本次排程未指派至此節點</div>
               </div>
             </div>
           </div>
@@ -156,7 +156,7 @@
           <div class="surface-inset" style="padding: 14px; display: flex; flex-direction: column; gap: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <strong>裸 Pod（直接建立 <code>kind: Pod</code>）</strong>
-              <span id="bare-status-pill" class="badge tint-success">運行中 (1/1)</span>
+              <span id="bare-status-pill" class="badge tint-success">運行中（1/1）</span>
             </div>
             <div id="bare-pod-box"></div>
             <p id="bare-pod-note" class="muted-xs">目前正常運行中，但背後沒有 ReplicaSet 監控它的數量。</p>
@@ -165,7 +165,7 @@
           <div class="surface-inset" style="padding: 14px; display: flex; flex-direction: column; gap: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <strong>受管 Pod（由 <code>Deployment / ReplicaSet</code> 建立）</strong>
-              <span id="managed-status-pill" class="badge tint-success">運行中 (1/1)</span>
+              <span id="managed-status-pill" class="badge tint-success">運行中（1/1）</span>
             </div>
             <div id="managed-pod-box"></div>
             <p id="managed-pod-note" class="muted-xs">Deployment 設定 <code>replicas: 1</code>，Controller 持續監控實際數量。</p>
@@ -204,7 +204,7 @@
       var LIFECYCLE_STEPS = [
         {
           title: '步驟 0：準備套用宣告檔',
-          desc: '開發者準備好宣告 Namespace (demo-shop) 與 Pod (demo-standalone-pod) 的 YAML，準備透過 kubectl 送出。',
+          desc: '開發者準備好宣告 Namespace（demo-shop）與 Pod（demo-standalone-pod）的 YAML，準備透過 kubectl 送出。',
           activeIds: ['cp-kubectl'],
           nodeBadge: '待命中',
           podPhase: 'none',
@@ -220,14 +220,14 @@
         },
         {
           title: '步驟 2：Scheduler 挑選合適的 Worker Node',
-          desc: 'kube-scheduler 偵測到未排程的 Pod，評估各節點剩餘 CPU/Memory 後，決定將它綁定 (Bind) 到 worker-node-1。',
+          desc: 'kube-scheduler 偵測到未排程的 Pod，評估各節點剩餘 CPU/Memory 後，決定將它綁定（Bind）到 worker-node-1。',
           activeIds: ['cp-apiserver', 'cp-scheduler', 'wn-node1'],
           nodeBadge: '已指派到此節點',
           podPhase: 'scheduled',
           flow: ['cp-scheduler', 'wn-node1']
         },
         {
-          title: '步驟 3：kubelet 拉取映像檔並啟動容器 (ContainerCreating)',
+          title: '步驟 3：kubelet 拉取映像檔並啟動容器（ContainerCreating）',
           desc: 'worker-node-1 上的 kubelet 收到指派通知，透過 containerd 拉取 nginx:1.25-alpine 映像檔並配置網路 IP（10.244.1.8）。',
           activeIds: ['wn-node1'],
           nodeBadge: '拉取映像檔中',
@@ -235,7 +235,7 @@
           flow: ['cp-apiserver', 'wn-node1']
         },
         {
-          title: '步驟 4：Pod 進入 Running (1/1 Ready)',
+          title: '步驟 4：Pod 進入 Running（1/1 Ready）',
           desc: '容器啟動成功並回報 kube-apiserver，Pod 狀態轉為 Running 並取得 Pod IP，正式可在叢集中運作！',
           activeIds: ['wn-node1'],
           nodeBadge: 'Running (1 Pod)',
@@ -415,12 +415,12 @@
       function renderHealingExperiment() {
         if (bareAlive) {
           elBarePill.className = 'badge tint-success';
-          elBarePill.textContent = '運行中 (1/1)';
+          elBarePill.textContent = '運行中（1/1）';
           elBareBox.innerHTML = '<div class="pod-card tint-v1"><div style="display:flex;justify-content:space-between;"><code style="font-weight:700;font-size:12px;">demo-standalone-pod</code><span class="badge tint-success">Ready</span></div><div class="muted-xs" style="margin-top:4px;">IP: 10.244.1.8 • 無 Controller</div></div>';
           elBareNote.textContent = '目前正常運行中，但背後沒有 ReplicaSet 監控它的數量。';
         } else {
           elBarePill.className = 'badge tint-error';
-          elBarePill.textContent = '永久消失 (0/1)';
+          elBarePill.textContent = '永久消失（0/1）';
           elBareBox.innerHTML = '<div class="pod-card tint-error" style="text-align:center;">✕ Pod 已被刪除，叢集中不再存在！</div>';
           elBareNote.textContent = '裸 Pod 沒有 ReplicaSet 監看，刪除或節點故障後不會自動補建，服務直接中斷。';
         }
@@ -429,19 +429,19 @@
           var suffix = managedGen === 1 ? 'a1b2c' : 'x9k4m';
           var ip = managedGen === 1 ? '10.244.1.9' : '10.244.2.15';
           elMngPill.className = 'badge tint-success';
-          elMngPill.textContent = managedGen === 1 ? '運行中 (1/1)' : '已自動自癒 (1/1)';
+          elMngPill.textContent = managedGen === 1 ? '運行中（1/1）' : '已自動自癒（1/1）';
           elMngBox.innerHTML = '<div class="pod-card tint-v2"><div style="display:flex;justify-content:space-between;"><code style="font-weight:700;font-size:12px;">demo-web-' + suffix + '</code><span class="badge tint-success">Ready</span></div><div class="muted-xs" style="margin-top:4px;">IP: ' + ip + ' • ReplicaSet 保護中</div></div>';
           elMngNote.textContent = managedGen === 1
             ? 'Deployment 設定 replicas: 1，Controller 持續監控實際數量。'
-            : 'ReplicaSet 偵測到副本 0 < 1，立即跨節點補建出新 Pod (demo-web-' + suffix + ')！';
+            : 'ReplicaSet 偵測到副本 0 < 1，立即跨節點補建出新 Pod（demo-web-' + suffix + '）！';
         } else if (managedState === 'terminating') {
           elMngPill.className = 'badge tint-error';
-          elMngPill.textContent = '刪除中 (0/1)';
+          elMngPill.textContent = '刪除中（0/1）';
           elMngBox.innerHTML = '<div class="pod-card tint-terminating pod-terminating"><code style="font-weight:700;font-size:12px;">demo-web-a1b2c</code><div style="font-size:12px;color:var(--error);">Terminating... Controller 偵測副本不足！</div></div>';
           elMngNote.textContent = 'ReplicaSet Controller 偵測到可用副本低於期望值 1，立刻觸發補建流程。';
         } else {
           elMngPill.className = 'badge tint-warning';
-          elMngPill.textContent = '自動補建中 (0/1)';
+          elMngPill.textContent = '自動補建中（0/1）';
           elMngBox.innerHTML = '<div class="pod-card tint-creating pod-creating"><code style="font-weight:700;font-size:12px;">demo-web-x9k4m</code><div style="font-size:12px;color:var(--warning);">ContainerCreating...</div><div class="probe-bar-track"><div class="probe-bar-fill"></div></div></div>';
           elMngNote.textContent = '新 Pod 正在 worker-node-2 上啟動並執行健康檢查……';
         }

@@ -177,7 +177,7 @@
             <!-- Center: Traffic Path -->
             <div class="arch-main-flow">
               <div id="node-user" data-stage="7" class="arch-node" style="max-width: 300px; text-align: center;">
-                <strong style="font-size: 13px;">外部使用者 (Client / Browser)</strong>
+                <strong style="font-size: 13px;">外部使用者（Client / Browser）</strong>
                 <div class="muted-xs" style="margin-top: 2px;"><code>https://shop.example.com/api</code></div>
               </div>
 
@@ -280,7 +280,7 @@
         {
           id: 2,
           title: '步驟 2：注入設定檔與三大健康檢查 Probe（第 2 課）',
-          desc: '用 ConfigMap 與 Secret 將組態及密鑰注入容器，並設定 startupProbe、readinessProbe 與 livenessProbe 區分「摘除流量」與「重啟容器」。',
+          desc: '用 ConfigMap 與 Secret 將設定及機密資料注入容器，並設定 startupProbe、readinessProbe 與 livenessProbe 區分「摘除流量」與「重啟容器」。',
           href: './02-config-and-probes/index.html',
           manifest: 'manifests/02-configmap-secret.yaml',
           activeIds: ['node-config', 'node-pods'],
@@ -306,7 +306,7 @@
         },
         {
           id: 5,
-          title: '步驟 5：Gateway API 打造 L7 外部入口與金絲雀分流（第 5 課）',
+          title: '步驟 5：Gateway API 建立 L7 外部入口與金絲雀分流（第 5 課）',
           desc: '新一代官方標準將 GatewayClass、Gateway 與 HTTPRoute 依角色解耦，實現 TLS 終止、Host/Path/Header 精準路由與權重比例金絲雀切換。',
           href: './05-gateway-api/index.html',
           manifest: 'manifests/05-gateway-api.yaml',
@@ -320,7 +320,7 @@
         {
           id: 6,
           title: '步驟 6：HPA 自動擴縮與故障自動重啟（第 6 課）',
-          desc: 'Metrics Server 回報負載給 HPA，CPU 超標時立即擴展 (Scale Out)、低於目標等待冷卻視窗後縮小 (Scale In)；故障時 kubelet 與 Controller 自動重啟或跨節點補建。',
+          desc: 'Metrics Server 回報負載給 HPA，CPU 超標時立即擴展（Scale Out）、低於目標等待冷卻視窗後縮小（Scale In）；故障時 kubelet 與 Controller 自動重啟或跨節點補建。',
           href: './06-hpa-and-self-healing/index.html',
           manifest: 'manifests/06-hpa.yaml',
           activeIds: ['node-hpa', 'node-selfheal', 'node-deployment', 'node-pods'],
@@ -357,7 +357,7 @@
         },
         {
           num: '02',
-          badge: '組態與體檢',
+          badge: '設定與健康檢查',
           title: 'ConfigMap、Secret 與三大 Probe',
           desc: '比較環境變數與磁碟熱掛載差異，並實測 startupProbe、readinessProbe（摘除流量）與 livenessProbe（重啟容器）行為。',
           href: './02-config-and-probes/index.html',

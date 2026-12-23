@@ -1,5 +1,5 @@
 # ==============================================================================
-# 第 5 課範例：Kubernetes Gateway API (GatewayClass / Gateway / HTTPRoute)
+# 第 5 課範例：Kubernetes Gateway API（GatewayClass / Gateway / HTTPRoute）
 # ==============================================================================
 # 說明：
 #   展示官方標準 Gateway API 的角色分工與 L7 路由能力：
