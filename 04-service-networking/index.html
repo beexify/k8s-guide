@@ -225,7 +225,7 @@
           callerTitle: '外部用戶端 / 地端測試機',
           callerSub: '連線至任一節點 http://<NodeIP>:30080',
           hopTitle: 'Worker Node :30080 → Service kube-proxy 跨節點轉發',
-          hopSub: '即使連到 worker-node-1，kube-proxy 仍可跨節點轉送到 worker-node-2 / worker-node-3 的 Pod',
+          hopSub: '即使連到 worker-node-1，kube-proxy 仍可跨節點轉發到 worker-node-2 / worker-node-3 的 Pod',
           explain: 'NodePort 會在「每台」Worker Node 上開啟 30000–32767 之間的固定埠號，通常用於測試或作為 LoadBalancer 的底層轉發埠。',
           color: 'var(--warning)'
         },
@@ -389,7 +389,7 @@
         epTimers.push(setTimeout(function () {
           epPods[1].status = 'Ready';
           epPods[1].active = true;
-          document.getElementById('ep-note').textContent = '新 Pod IP（10.244.1.14）已通過檢查並註冊進 EndpointSlice！呼叫 Service DNS 的用戶端無需修改設定即可持續連線。';
+          document.getElementById('ep-note').textContent = '新 Pod IP（10.244.1.14）已通過檢查並註冊進 EndpointSlice！呼叫 Service DNS 的用戶端無須修改設定即可持續連線。';
           renderEndpoints();
         }, 2200));
       });

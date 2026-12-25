@@ -27,7 +27,7 @@
 ├── 03-deployment/index.html          # 第 3 課（整合 RollingUpdate/Recreate 與雙視角）
 ├── 04-service-networking/index.html  # 第 4 課
 ├── 05-gateway-api/index.html         # 第 5 課
-├── 06-hpa-and-self-healing/index.html# 第 6 課
+├── 06-hpa-and-self-healing/index.html # 第 6 課
 ├── 07-end-to-end-deploy/index.html   # 第 7 課
 └── manifests/                        # 各課對應的可直接 kubectl apply 範例 YAML
     ├── 01-namespace-and-pod.yaml

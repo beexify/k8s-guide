@@ -627,7 +627,7 @@
               </tr>
               <tr>
                 <td>服務中斷（Downtime）</td>
-                <td><strong style="color: var(--success);">無中斷</strong>（需正確設定 <code>readinessProbe</code> 且維持最少可用副本 ≥ 1）</td>
+                <td><strong style="color: var(--success);">零中斷</strong>（需正確設定 <code>readinessProbe</code> 且維持最少可用副本 ≥ 1）</td>
                 <td><strong style="color: var(--error);">有明確中斷空窗</strong>（可用 Pod 數降為 0）</td>
               </tr>
               <tr>
@@ -828,7 +828,7 @@
               parts.push(readyNewCount + ' 個新版 v2 Pod 通過 readinessProbe 進入 Ready 狀態，Service 開始將流量導向它們');
             }
             if (removedCount > 0) {
-              parts.push(removedCount + ' 個舊版 v1 Pod 完成 graceful shutdown 並已徹底刪除');
+              parts.push(removedCount + ' 個舊版 v1 Pod 完成 Graceful Shutdown 並已徹底刪除');
             }
             if (isDone) {
               parts.push(hadDowntime
@@ -879,7 +879,7 @@
               descParts.push('建立 ' + canCreate + ' 個新版 v2 Pod（目前總數 ' + recM.totalPods + ' ≤ 上限 ' + maxPods + '），等待 readinessProbe 檢查');
             }
             if (markedDown > 0) {
-              descParts.push('同時將 ' + markedDown + ' 個舊版 v1 Pod 標記為 Terminating（從 Service Endpoints 移除，維持至少 ' + recM.totalReady + ' ≥ ' + minAvailable + ' 個可用 Pod）');
+              descParts.push((canCreate > 0 ? '同時將 ' : '將 ') + markedDown + ' 個舊版 v1 Pod 標記為 Terminating（從 Service Endpoints 移除，維持至少 ' + recM.totalReady + ' ≥ ' + minAvailable + ' 個可用 Pod）');
             }
             if (descParts.length === 0) {
               break;

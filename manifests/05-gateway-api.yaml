@@ -9,6 +9,8 @@
 #   - ReferenceGrant：允許跨 Namespace 安全引用後端 Service
 #
 # 前置條件：叢集需已安裝 Gateway API CRD 與任一相容實作（如 Envoy Gateway / Cilium）
+# 補充說明：範例引用的 Secret（shop-tls-cert）與後端 Service（shop-api-v1、shop-api-v2、demo-payments/payments-svc）
+#           需依環境另行建立後，Gateway 與 HTTPRoute 才會完全進入 Programmed / ResolvedRefs 狀態。
 # 常用指令：
 #   kubectl apply -f manifests/05-gateway-api.yaml
 #   kubectl get gateway,httproute -n demo-shop

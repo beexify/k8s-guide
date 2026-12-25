@@ -236,7 +236,7 @@
           elBtnRestartCfg.classList.add('hidden');
           elInjExplain.textContent = injMode === 'env'
             ? '環境變數於容器啟動瞬間注入；若之後修改 ConfigMap，必須重建/重啟 Pod 才會取得新值。'
-            : '以 Volume 掛載時，kubelet 會定期將 ConfigMap 新內容同步更新至容器檔案內，支援程式熱重載（Hot Reload）。';
+            : '以 Volume 掛載時，kubelet 會定期將 ConfigMap 新內容同步更新至容器檔案內（若程式支援監聽檔案變更即可熱重載 Hot Reload）。';
         } else {
           elInjBadge.className = 'badge tint-warning';
           elInjBadge.textContent = '待重啟同步（現為 ' + podCfg + '，目標 ' + desiredCfg + '）';
@@ -280,7 +280,7 @@
       elBtnSecret.addEventListener('click', function () {
         showDecodedSecret = !showDecodedSecret;
         elSecretDisp.textContent = showDecodedSecret
-          ? 'DB_PASSWORD: "super-secret-demo-password"（Secret 在 etcd 內儲存為 Base64，實務應搭配 EncryptionConfig 與 RBAC）'
+          ? 'DB_PASSWORD: "super-secret-demo-password"（Secret 的 data 在 API 中以 Base64 編碼而非加密，實務應搭配 EncryptionConfiguration 與 RBAC）'
           : 'DB_PASSWORD: c3VwZXItc2VjcmV0LWRlbW8tcGFzc3dvcmQ=';
         elBtnSecret.textContent = showDecodedSecret ? '隱藏為 Base64' : '顯示解碼明文';
       });

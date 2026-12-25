@@ -98,7 +98,7 @@
                 <code id="hpa-target-val" style="font-weight: 700; color: var(--primary);">60%</code>
               </div>
               <input id="hpa-target" type="range" min="40" max="80" step="5" value="60" />
-              <span class="muted-xs">超過此門檻觸發 Scale Out；低於則準備 Scale In</span>
+              <span class="muted-xs">超過此門檻觸發 Scale Out；低於且計算副本可減少時準備 Scale In</span>
             </div>
 
             <div class="surface-inset" style="padding: 12px; display: flex; flex-direction: column; gap: 6px;">
@@ -227,7 +227,7 @@
                 <td>Pod 被刪除或整台 Node 當機</td>
                 <td>Control Plane 的 <code>ReplicaSet Controller</code> + <code>Scheduler</code></td>
                 <td>會變（在健康節點建立全新名稱與新 IP 的 Pod）</td>
-                <td>只要副本數 ≥ 2 且分散節點，整體零中斷</td>
+                <td>副本數 ≥ 2、分散節點且容量足夠時，服務可持續不中斷（失聯節點上的進行中連線仍可能需重試）</td>
               </tr>
             </tbody>
           </table>
@@ -469,8 +469,18 @@
           '          type: Utilization\n' +
           '          averageUtilization: ' + hpa.targetCpuPct + '\n' +
           '  behavior:\n' +
+          '    scaleUp:\n' +
+          '      stabilizationWindowSeconds: 0\n' +
+          '      policies:\n' +
+          '        - type: Pods\n' +
+          '          value: 2\n' +
+          '          periodSeconds: 15\n' +
           '    scaleDown:\n' +
-          '      stabilizationWindowSeconds: 60';
+          '      stabilizationWindowSeconds: 60\n' +
+          '      policies:\n' +
+          '        - type: Pods\n' +
+          '          value: 1\n' +
+          '          periodSeconds: 30';
 
         document.getElementById('hpa-yaml-live').innerHTML = hpaYaml.split('\n').map(function (ln) {
           var esc = window.K8sSite ? window.K8sSite.escapeHtml(ln) : ln;

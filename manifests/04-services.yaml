@@ -54,7 +54,7 @@ metadata:
   labels:
     app: demo-web-app
 spec:
-  # 整合雲端供應商（AWS NLB / GCP LB / MetalLB）配置對外公開 IP，並自動轉發至 NodePort -> Pod
+  # 整合雲端供應商或地端方案（AWS NLB / GCP LB / MetalLB）配置對外公開 IP，預設轉發至 NodePort -> Pod
   type: LoadBalancer
   selector:
     app: demo-web-app
