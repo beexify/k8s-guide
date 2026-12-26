@@ -601,7 +601,7 @@
               <p>新舊版本「絕對不會同時運行」，因此不需要擔心版本不相容或額外運算資源（尖峰 Pod 數不超過 <code>replicas</code>）。設定時不可填寫 <code>rollingUpdate</code> 區塊。</p>
             </div>
             <div style="padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);">
-              <strong style="color: var(--text);">適用情境：</strong>掛載 <code>ReadWriteOnce</code>（RWO）磁碟鎖定的服務、破壞性資料庫 Schema 升級、單一執行個體（Singleton）背景排程器或開發測試環境。
+              <strong style="color: var(--text);">適用情境：</strong>掛載 <code>ReadWriteOnce</code>（RWO，不允許跨節點同時掛載；單一 Pod 獨占則須使用 <code>ReadWriteOncePod</code>）磁碟區的服務、破壞性資料庫 Schema 升級、單一執行個體（Singleton）背景排程器或開發測試環境。
             </div>
           </article>
         </div>
@@ -653,7 +653,7 @@
               <tr>
                 <td>典型適用情境</td>
                 <td>正式環境線上服務、無狀態 Web/API、微服務</td>
-                <td>RWO 獨占儲存磁碟區、不相容資料格式遷移、Singleton 作業</td>
+                <td>RWO（不可跨節點共掛）或 <code>ReadWriteOncePod</code> 獨占儲存磁碟區、不相容資料格式遷移、Singleton 作業</td>
               </tr>
             </tbody>
           </table>
@@ -672,8 +672,8 @@
           </div>
           <div class="yaml-controls">
             <div role="tablist" aria-label="YAML 範例切換" class="speed-group">
-              <button id="yaml-tab-rolling" type="button" data-yaml="rolling" class="speed-btn yaml-tab active" style="padding: 6px 12px;">RollingUpdate YAML</button>
-              <button id="yaml-tab-recreate" type="button" data-yaml="recreate" class="speed-btn yaml-tab" style="padding: 6px 12px;">Recreate YAML</button>
+              <button id="yaml-tab-rolling" type="button" role="tab" aria-selected="true" data-yaml="rolling" class="speed-btn yaml-tab active" style="padding: 6px 12px;">RollingUpdate YAML</button>
+              <button id="yaml-tab-recreate" type="button" role="tab" aria-selected="false" data-yaml="recreate" class="speed-btn yaml-tab" style="padding: 6px 12px;">Recreate YAML</button>
             </div>
             <button id="btn-copy-yaml" type="button" class="btn">複製 YAML</button>
           </div>
@@ -1843,7 +1843,9 @@
 
       function updateYamlTabs() {
         document.querySelectorAll('.yaml-tab').forEach(function (tab) {
-          tab.classList.toggle('active', tab.getAttribute('data-yaml') === state.yamlMode);
+          var isSelected = tab.getAttribute('data-yaml') === state.yamlMode;
+          tab.classList.toggle('active', isSelected);
+          tab.setAttribute('aria-selected', String(isSelected));
         });
       }
 

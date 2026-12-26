@@ -58,8 +58,8 @@
       <section class="surface-card" style="padding: 18px; display: flex; flex-direction: column; gap: 18px;">
         <div class="controls-row">
           <div role="tablist" aria-label="HPA 與故障自癒切換" class="tablist">
-            <button id="tab-hpa" type="button" data-l6tab="hpa" class="btn btn-tab active">1. HPA 自動擴展與縮小模擬</button>
-            <button id="tab-heal" type="button" data-l6tab="heal" class="btn btn-tab">2. 故障自動重啟與自癒模擬器</button>
+            <button id="tab-hpa" type="button" role="tab" aria-selected="true" data-l6tab="hpa" class="btn btn-tab active">1. HPA 自動擴展與縮小模擬</button>
+            <button id="tab-heal" type="button" role="tab" aria-selected="false" data-l6tab="heal" class="btn btn-tab">2. 故障自動重啟與自癒模擬器</button>
           </div>
           <span class="muted-xs">對應 API：<code>autoscaling/v2</code> + <code>kubelet</code></span>
         </div>
@@ -813,7 +813,11 @@
       document.querySelectorAll('[data-l6tab]').forEach(function (b) {
         b.addEventListener('click', function () {
           var t = b.getAttribute('data-l6tab');
-          document.querySelectorAll('[data-l6tab]').forEach(function (x) { x.classList.toggle('active', x === b); });
+          document.querySelectorAll('[data-l6tab]').forEach(function (x) {
+            var isSelected = x === b;
+            x.classList.toggle('active', isSelected);
+            x.setAttribute('aria-selected', String(isSelected));
+          });
           document.getElementById('panel-hpa').classList.toggle('hidden', t !== 'hpa');
           document.getElementById('panel-heal').classList.toggle('hidden', t !== 'heal');
           if (t === 'heal') requestAnimationFrame(drawHealTraffic);

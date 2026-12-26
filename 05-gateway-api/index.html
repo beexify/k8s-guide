@@ -79,9 +79,9 @@
       <section class="surface-card" style="padding: 18px; display: flex; flex-direction: column; gap: 16px;">
         <div class="controls-row">
           <div role="tablist" aria-label="Gateway API 實驗切換" class="tablist">
-            <button id="gw-tab-arch" type="button" data-gwtab="arch" class="btn btn-tab active">1. 角色分工與架構圖</button>
-            <button id="gw-tab-l7" type="button" data-gwtab="l7" class="btn btn-tab">2. L7 請求發送測試器</button>
-            <button id="gw-tab-canary" type="button" data-gwtab="canary" class="btn btn-tab">3. 金絲雀權重分流（Canary）</button>
+            <button id="gw-tab-arch" type="button" role="tab" aria-selected="true" data-gwtab="arch" class="btn btn-tab active">1. 角色分工與架構圖</button>
+            <button id="gw-tab-l7" type="button" role="tab" aria-selected="false" data-gwtab="l7" class="btn btn-tab">2. L7 請求發送測試器</button>
+            <button id="gw-tab-canary" type="button" role="tab" aria-selected="false" data-gwtab="canary" class="btn btn-tab">3. 金絲雀權重分流（Canary）</button>
           </div>
           <span class="muted-xs">對應 CRD：<code>gateway.networking.k8s.io/v1</code>（ReferenceGrant 為 <code>v1beta1</code>）</span>
         </div>
@@ -578,7 +578,9 @@
       function switchTab(tabName) {
         currentTab = tabName;
         document.querySelectorAll('[data-gwtab]').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-gwtab') === tabName);
+          var isSelected = b.getAttribute('data-gwtab') === tabName;
+          b.classList.toggle('active', isSelected);
+          b.setAttribute('aria-selected', String(isSelected));
         });
         document.getElementById('panel-gw-arch').classList.toggle('hidden', tabName !== 'arch');
         document.getElementById('panel-gw-l7').classList.toggle('hidden', tabName !== 'l7');
