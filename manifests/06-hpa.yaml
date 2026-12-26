@@ -42,7 +42,7 @@ spec:
           value: 2
           periodSeconds: 15
     scaleDown:
-      # 縮小較謹慎：等待 60 秒內所有採樣都低於門檻，才逐步縮減副本
+      # 縮小較謹慎：取過去 60 秒內最高的建議副本數，避免短暫降載就立即縮減副本
       stabilizationWindowSeconds: 60
       policies:
         - type: Pods

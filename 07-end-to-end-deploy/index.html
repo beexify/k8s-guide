@@ -421,7 +421,7 @@
         document.getElementById('e2e-term-out').textContent = 'deployment.apps/demo-web-app image updated\nWaiting for rollout to finish: 1 new replica ready...\ndeployment "demo-web-app" successfully rolled out';
         document.getElementById('tag-deploy').textContent = liveReplicas + ' Ready';
         document.getElementById('tag-svc').textContent = liveReplicas + ' Endpoints';
-        document.getElementById('e2e-pods-preview').innerHTML = '<span class="badge tint-success">' + liveReplicas + '× v2 Ready</span>（平滑替換完成，全程 0 中斷）';
+        document.getElementById('e2e-pods-preview').innerHTML = '<span class="badge tint-success">' + liveReplicas + '× v2 Ready</span>（平滑替換完成，全程零中斷）';
       });
 
       document.getElementById('btn-ops-hpa').addEventListener('click', function () {
