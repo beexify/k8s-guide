@@ -11,7 +11,7 @@
 #           會造成可預期的「服務中斷（Downtime）」。
 #
 # 常見適用情境：
-#   1. 應用程式掛載 ReadWriteOnce（RWO）的持久化磁碟區（PVC），不允許兩個 Pod 同時讀寫鎖定。
+#   1. 應用程式掛載 ReadWriteOnce（RWO）的持久化磁碟區（PVC），不允許跨節點同時掛載（單一 Pod 獨占則須使用 ReadWriteOncePod）。
 #   2. 資料庫 Schema 變更或檔案格式不相容，無法支援新舊版本同時運行。
 #   3. 單一執行個體任務（Singleton）或嚴格要求同時只能存在一個版本的內部工具、開發測試環境。
 #

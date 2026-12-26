@@ -233,7 +233,7 @@
           out: 'deployment.apps/demo-web-app created\nservice/demo-web-app-svc created\n# 等待 Pod 通過 readinessProbe……\nNAME                           READY   STATUS\ndemo-web-app-v1-a8f2c          1/1     Running\ndemo-web-app-v1-b3d91          1/1     Running\ndemo-web-app-v1-c7e42          1/1     Running\ndemo-web-app-v1-d1a08          1/1     Running',
           explain: 'Deployment 透過 ReplicaSet 在不同 Worker Node 上啟動 Pod，並驗證通過 readinessProbe 與 livenessProbe。',
           ns: true, cfg: true, deploy: true, svc: false, gw: false, hpa: false, traffic: false,
-          podsHtml: '<span class="badge tint-primary">4× v1 Ready</span>（<code>10.244.1.8</code>、<code>10.244.2.9</code> 等）'
+          podsHtml: '<span class="badge tint-primary">4× v1 Ready</span>（<code>10.244.1.12</code>、<code>10.244.2.9</code> 等）'
         },
         {
           title: '步驟 4：建立 Service 彙整 Pod Endpoints',

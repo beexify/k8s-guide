@@ -574,7 +574,7 @@
             </div>
             <div style="font-size: 12px; color: var(--muted);">
               <div style="font-weight: 600; color: var(--text); margin-bottom: 4px;">為什麼 readinessProbe 與 preStop 不可或缺？</div>
-              <p>Controller 必須等待新版 Pod 通過 <code>readinessProbe</code> 後，才會認定該 Pod「可用」並繼續刪除舊 Pod。搭配 <code>lifecycle.preStop</code> 延遲關閉連線，可避免舊 Pod 在 Endpoints 尚未同步移除前收到新請求。</p>
+              <p>Controller 必須等待新版 Pod 通過 <code>readinessProbe</code> 後，才會認定該 Pod「可用」並繼續刪除舊 Pod。搭配 <code>lifecycle.preStop</code> 延遲送出 <code>SIGTERM</code>，等待 Endpoints 同步移除期間仍能持續處理剛轉入與進行中的請求，避免出現連線失敗或 502/504 錯誤。</p>
             </div>
             <div style="padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);">
               <strong style="color: var(--text);">適用情境：</strong>無狀態 Web 服務、REST / gRPC API、需高可用性（SLA）與支援新舊版短暫共存的微服務。
